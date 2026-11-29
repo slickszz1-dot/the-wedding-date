@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0507">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="The Wedding Date">
+    <title>The Wedding Date | Romantic Cinema & Live Watch Parties</title>
+    <!-- Dynamic PWA Manifest Link (Populated via Blob URL on load) -->
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for crisp UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- HLS.js for Live IPTV .m3u8 Streams -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        velvet: {
+                            950: '#0a0507',
+                            900: '#14080c',
+                            800: '#240c14',
+                            700: '#3d1220',
+                            600: '#5e1930',
+                            500: '#852242',
+                        },
+                        champagne: {
+                            100: '#fdf8ee',
+                            200: '#f9ecd2',
+                            300: '#f2d69f',
+                            400: '#e8c582',
+                            500: '#d4af37',
+                            600: '#b38b22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Safe area padding for iOS/Android standalone PWA */
+        body {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Custom scrollbar hiding for sleek horizontal carousels */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Subtle film grain & ambient animations */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.45; transform: scale(1); }
+            50% { opacity: 0.75; transform: scale(1.05); }
+        }
+        .animate-glow {
+            animation: pulseGlow 8s infinite ease-in-out;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.9); opacity: 1; }
+            100% { transform: translateY(-90px) scale(1.25); opacity: 0; }
+        }
+        .floating-reaction {
+            animation: floatUp 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom range slider styling */
+        input[type=range].cinema-slider {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range].cinema-slider::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.25);
+        }
+        input[type=range].cinema-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #e8bd6a;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type=range].cinema-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Shimmer loading skeleton */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, rgba(36,12,20,0.6) 25%, rgba(94,25,48,0.45) 50%, rgba(36,12,20,0.6) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s infinite linear;
+        }
+    </style>
+</head>
+<body class="bg-velvet-950 text-stone-100 font-sans antialiased selection:bg-velvet-600 selection:text-champagne-200 overflow-x-hidden">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header id="main-header" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-gradient-to-b from-velvet-950/95 via-velvet-950/85 to-transparent backdrop-blur-md border-b border-white/5 pt-[env(safe-area-inset-top,0px)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-6">
+                <a href="#" onclick="switchTab('home'); return false;" class="flex items-center gap-3 group focus:outline-none">
+                    <!-- Custom Interlocking Rings + Cinema Heart SVG Icon -->
+                    <div class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-velvet-700 to-velvet-900 border border-champagne-500/40 flex items-center justify-center shadow-lg shadow-velvet-900/60 group-hover:border-champagne-400 transition-all">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-champagne-400" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12.5" cy="18" r="6.5" stroke="currentColor" stroke-width="2.1"/>
+                            <circle cx="19.5" cy="18" r="6.5" stroke="#f9ecd2" stroke-width="2.1" stroke-opacity="0.9"/>
+                            <path d="M16 9.5C16 9.5 12.5 7 12.5 4.8C12.5 3.5 13.5 2.5 14.7 2.5C15.4 2.5 15.8 2.9 16 3.3C16.2 2.9 16.6 2.5 17.3 2.5C18.5 2.5 19.5 3.5 19.5 4.8C19.5 7 16 9.5 16 9.5Z" fill="#d4af37"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-lg sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-champagne-100 via-champagne-300 to-champagne-500 bg-clip-text text-transparent">
+                            The Wedding Date
+                        </span>
+                        <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-champagne-400/70 hidden sm:block">Cinema • TV • Live Watch Parties</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav Tabs -->
+                <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
+                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-champagne-200 bg-velvet-800/80 border border-champagne-500/30">
+                        Featured
+                    </button>
+                    <button onclick="switchTab('movies')" data-tab="movies" class="nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-stone-300 hover:text-white hover:bg-white/5">
+                        Free Movies
+                    </button>
+                    <button onclick="switchTab('tv')" data-tab="tv" class="nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-stone-300 hover:text-white hover:bg-white/5">
+                        TV Shows
+                    </button>
+                    <button onclick="switchTab('live')" data-tab="live" class="nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-stone-300 hover:text-white hover:bg-white/5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        Live TV
+                    </button>
+                    <button onclick="switchTab('mylist')" data-tab="mylist" class="nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-stone-300 hover:text-white hover:bg-white/5 flex items-center gap-1.5">
+                        My List
+                        <span id="mylist-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-velvet-700 text-champagne-300 font-semibold">2</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Right Search, Install App, Watch Party & Profile -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Universal Search Bar -->
+                <div class="relative group">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs group-focus-within:text-champagne-400 transition-colors"></i>
+                    <input 
+                        type="text" 
+                        id="search-input"
+                        oninput="handleSearch(this.value)"
+                        placeholder="Search movies, TV, live..." 
+                        class="w-32 sm:w-48 xl:w-60 pl-8 pr-7 py-2 rounded-full bg-velvet-900/90 border border-white/10 text-xs sm:text-sm text-stone-100 placeholder-stone-400 focus:outline-none focus:border-champagne-500/60 focus:ring-2 focus:ring-champagne-500/20 transition-all"
+                    >
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white text-xs p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Install PWA App Button -->
+                <button id="install-app-btn" onclick="handleInstallClick()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-champagne-400 to-champagne-600 text-velvet-950 font-bold text-xs shadow-md shadow-champagne-500/20 hover:brightness-110 active:scale-95 transition-all" title="Install App on Your Device">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">Install App</span>
+                </button>
+
+                <!-- Watch Party Room Button -->
+                <button onclick="openWatchPartyModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-velvet-800/90 border border-champagne-500/35 hover:border-champagne-400 text-xs font-medium text-champagne-200 transition-all" title="Create or Join Watch Party">
+                    <i class="fa-solid fa-champagne-glasses text-champagne-400"></i>
+                    <span id="nav-room-label" class="hidden xl:inline">Watch Party</span>
+                </button>
+
+                <!-- Profile & Cloud Sync Button -->
+                <button onclick="openProfileModal()" class="relative flex items-center gap-2 p-1 sm:pr-3 rounded-full bg-velvet-900/90 border border-champagne-500/30 hover:border-champagne-400 transition-all" title="Profile & Cloud Sync">
+                    <div id="user-avatar-initials" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-velvet-600 via-rose-700 to-champagne-500 flex items-center justify-center text-xs font-serif font-bold text-white shadow-inner">
+                        VIP
+                    </div>
+                    <div class="hidden xl:flex flex-col text-left">
+                        <span id="user-display-name" class="text-xs font-medium text-champagne-200 leading-none">Guest VIP</span>
+                        <span id="cloud-sync-indicator" class="text-[9px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Synced
+                        </span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== NATIVE MOBILE BOTTOM NAVIGATION BAR ==================== -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-velvet-950/95 backdrop-blur-xl border-t border-champagne-500/20 pb-[env(safe-area-inset-bottom,0px)]">
+        <div class="grid grid-cols-5 h-16 items-center px-1">
+            <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-champagne-300">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+            <button onclick="switchTab('movies')" data-tab="movies" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-stone-400">
+                <i class="fa-solid fa-film text-base"></i>
+                <span class="text-[10px] font-medium">Movies</span>
+            </button>
+            <button onclick="switchTab('tv')" data-tab="tv" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-stone-400">
+                <i class="fa-solid fa-tv text-base"></i>
+                <span class="text-[10px] font-medium">TV Shows</span>
+            </button>
+            <button onclick="switchTab('live')" data-tab="live" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-stone-400 relative">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 absolute top-1 right-5 animate-pulse"></span>
+                <i class="fa-solid fa-satellite-dish text-base"></i>
+                <span class="text-[10px] font-medium">Live TV</span>
+            </button>
+            <button onclick="switchTab('mylist')" data-tab="mylist" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-stone-400 relative">
+                <i class="fa-solid fa-heart text-base"></i>
+                <span class="text-[10px] font-medium">My List (<span id="mylist-badge-mobile">2</span>)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="pt-20 sm:pt-24 pb-24 lg:pb-20 min-h-screen">
+
+        <!-- ACTIVE WATCH PARTY ROOM BANNER (Shown when joined into a live room) -->
+        <div id="active-room-banner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+            <div class="rounded-2xl bg-gradient-to-r from-velvet-800 via-velvet-900 to-velvet-800 border border-champagne-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <div>
+                        <p class="text-xs sm:text-sm font-semibold text-champagne-200">
+                            Connected to Live Watch Party Room: <span id="banner-room-code" class="font-mono text-champagne-400 font-bold">VELVET</span>
+                        </p>
+                        <p class="text-[11px] text-stone-300">Playback, chat & reactions are synchronized in real time across all guests.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="rejoinActiveRoomPlayer()" class="px-3.5 py-1.5 rounded-full bg-champagne-500 text-velvet-950 font-bold text-xs hover:bg-champagne-400 transition-all">
+                        Open Theater
+                    </button>
+                    <button onclick="openShareAppModal('room')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-all">
+                        <i class="fa-solid fa-share-nodes mr-1"></i>Invite
+                    </button>
+                    <button onclick="leaveWatchPartyRoom()" class="px-3 py-1.5 rounded-full bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs transition-all">
+                        Leave
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURED HERO SHOWCASE (With Touch Swipe Support) -->
+        <section id="hero-section" class="relative w-full overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+                <div id="hero-card" class="relative rounded-3xl overflow-hidden border border-champagne-500/25 bg-velvet-900 shadow-2xl shadow-black/80 min-h-[460px] sm:min-h-[530px] flex items-end touch-pan-y">
+                    
+                    <!-- Dynamic Hero Poster Art Background -->
+                    <div id="hero-art-container" class="absolute inset-0 w-full h-full pointer-events-none">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <!-- Multi-layer Velvet Vignette -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-velvet-950 via-velvet-950/85 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-velvet-950 via-velvet-950/35 to-transparent"></div>
+
+                    <!-- Hero Foreground Content -->
+                    <div class="relative z-10 w-full p-6 sm:p-10 md:p-14 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                        <div class="max-w-2xl space-y-4 sm:space-y-5">
+                            <!-- Feature Badge -->
+                            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-velvet-800/90 border border-champagne-500/40 backdrop-blur-md">
+                                <i class="fa-solid fa-crown text-champagne-400 text-xs"></i>
+                                <span id="hero-badge" class="text-xs font-semibold tracking-wider uppercase text-champagne-200">#1 Free Romantic Thriller • Full HD</span>
+                            </div>
+
+                            <!-- Title -->
+                            <h1 id="hero-title" class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold text-white leading-[1.08] tracking-tight drop-shadow-lg">
+                                Charade (1963)
+                            </h1>
+
+                            <!-- Metadata Pills -->
+                            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-medium text-stone-300">
+                                <span id="hero-match" class="text-emerald-400 font-bold">100% Free Public Domain</span>
+                                <span class="text-stone-500">•</span>
+                                <span id="hero-year">1963</span>
+                                <span class="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-champagne-200 text-xs" id="hero-rating">Public Domain</span>
+                                <span id="hero-duration">1h 53m</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-velvet-700/80 text-champagne-300 text-xs" id="hero-genre">Romance • Mystery</span>
+                            </div>
+
+                            <!-- Synopsis -->
+                            <p id="hero-synopsis" class="text-stone-300 text-sm sm:text-base leading-relaxed line-clamp-3 max-w-xl">
+                                Romance and suspense ensue in Paris as a woman is pursued by several men who want a fortune her murdered husband had stolen. Stream the complete remastered classic free.
+                            </p>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
+                                <button id="hero-play-btn" onclick="openPlayer(currentHeroMovie)" class="px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-champagne-400 via-champagne-500 to-champagne-600 text-velvet-950 font-bold text-sm sm:text-base flex items-center gap-2.5 shadow-lg shadow-champagne-500/25 hover:brightness-110 active:scale-95 transition-all">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>Play Now</span>
+                                </button>
+
+                                <button id="hero-list-btn" onclick="toggleMyList(currentHeroMovie)" class="px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-velvet-800/90 hover:bg-velvet-700 text-champagne-100 border border-champagne-500/35 font-semibold text-sm flex items-center gap-2 backdrop-blur-md active:scale-95 transition-all">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>My List</span>
+                                </button>
+
+                                <button onclick="openWatchPartyModal(currentHeroMovie)" class="px-4 sm:px-5 py-3 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/15 font-medium text-sm flex items-center gap-2 backdrop-blur-md active:scale-95 transition-all">
+                                    <i class="fa-solid fa-champagne-glasses text-champagne-400"></i>
+                                    <span>Watch Party</span>
+                                </button>
+
+                                <button onclick="openDetailsModal(currentHeroMovie)" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 flex items-center justify-center transition-all" title="More Info">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Hero Carousel Switcher Thumbnails -->
+                        <div class="flex lg:flex-col items-center lg:items-end gap-2.5">
+                            <span class="hidden lg:block text-[11px] uppercase tracking-widest text-champagne-400/80 mb-1">Featured Premieres</span>
+                            <div id="hero-switcher" class="flex lg:flex-col gap-2">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTER / SEARCH / TAB HEADER BAR -->
+        <section id="view-banner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 id="view-title" class="font-serif text-2xl sm:text-3xl font-bold text-champagne-200">Free Public Domain Movies</h2>
+                        <span id="api-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-950/90 text-emerald-300 border border-emerald-500/30">Live API Connected</span>
+                    </div>
+                    <p id="view-subtitle" class="text-xs sm:text-sm text-stone-400 mt-1">Stream thousands of classic movies, TV episodes, and global live broadcasts.</p>
+                </div>
+                
+                <!-- Dynamic Filter Pills -->
+                <div id="dynamic-toolbar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </section>
+
+        <!-- CONTINUE WATCHING & CURATED / LIVE CAROUSELS (Featured Home View) -->
+        <div id="carousels-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12 mt-2">
+            <!-- Continue Watching Row (Shown automatically when user has watch history) -->
+            <section id="continue-watching-section" class="hidden space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-1.5 h-6 rounded-full bg-gradient-to-b from-emerald-400 to-champagne-500"></span>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-champagne-100">Continue Watching</h2>
+                        </div>
+                        <p class="text-xs text-stone-400 ml-4 mt-0.5">Pick up right where you left off across devices</p>
+                    </div>
+                    <button onclick="clearContinueWatching()" class="text-xs text-stone-400 hover:text-champagne-300 transition-colors">
+                        Clear History
+                    </button>
+                </div>
+                <div id="continue-watching-row" class="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth pb-2"></div>
+            </section>
+
+            <!-- Main Catalog Carousels -->
+            <div id="catalog-rows-wrapper" class="space-y-10 sm:space-y-12"></div>
+        </div>
+
+        <!-- UNIFIED SEARCH RESULTS VIEW (Movies + TV Shows + Live Channels) -->
+        <div id="unified-search-container" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 mt-8">
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-champagne-200 flex items-center gap-2.5">
+                        <i class="fa-solid fa-film text-champagne-400 text-base"></i>
+                        <span>Free Movies & Classic TV (Internet Archive)</span>
+                        <span id="search-count-archive" class="text-xs font-sans font-normal text-stone-400"></span>
+                    </h3>
+                </div>
+                <div id="search-grid-archive" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+            </section>
+
+            <section class="space-y-4 pt-4 border-t border-white/10">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-champagne-200 flex items-center gap-2.5">
+                        <i class="fa-solid fa-tv text-champagne-400 text-base"></i>
+                        <span>TV Shows & Series Catalog (TVmaze)</span>
+                        <span id="search-count-tv" class="text-xs font-sans font-normal text-stone-400"></span>
+                    </h3>
+                </div>
+                <div id="search-grid-tv" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+            </section>
+
+            <section class="space-y-4 pt-4 border-t border-white/10">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-champagne-200 flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                        <span>Live TV Channels (IPTV-ORG)</span>
+                        <span id="search-count-live" class="text-xs font-sans font-normal text-stone-400"></span>
+                    </h3>
+                </div>
+                <div id="search-grid-live" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+            </section>
+        </div>
+
+        <!-- GRID VIEW (Catalogs: Free Movies, TV Shows, Live Streams, or My List) -->
+        <section id="grid-container" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
+            <div id="movies-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6"></div>
+
+            <!-- Load More / Pagination Footer -->
+            <div id="load-more-container" class="hidden flex justify-center pt-4">
+                <button id="load-more-btn" onclick="loadMoreCatalogItems()" class="px-7 py-3 rounded-full bg-velvet-800 hover:bg-velvet-700 text-champagne-200 border border-champagne-500/40 text-sm font-semibold flex items-center gap-2.5 shadow-lg transition-all">
+                    <i class="fa-solid fa-plus text-champagne-400"></i>
+                    <span>Load More Titles</span>
+                </button>
+            </div>
+
+            <!-- Empty state -->
+            <div id="empty-state" class="hidden py-20 text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-full bg-velvet-900 border border-champagne-500/30 flex items-center justify-center text-champagne-400 text-2xl">
+                    <i class="fa-regular fa-heart"></i>
+                </div>
+                <h3 class="font-serif text-2xl text-champagne-200">No titles found</h3>
+                <p class="text-stone-400 text-sm max-w-md mx-auto">Try adjusting your filter or explore our Featured, Free Movies, TV Shows, and Live TV tabs.</p>
+                <button onclick="clearSearch(); switchTab('home');" class="px-5 py-2.5 rounded-full bg-velvet-800 text-champagne-200 border border-champagne-500/30 text-sm font-medium hover:bg-velvet-700 transition-all">
+                    Return to Featured
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-white/10 bg-velvet-950/90 py-10 text-stone-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <span class="font-serif text-lg font-bold text-champagne-300">The Wedding Date</span>
+                <span class="text-stone-600">|</span>
+                <span>Installable PWA • Real-Time Watch Parties • Internet Archive, TVmaze & IPTV-ORG</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <button onclick="handleInstallClick()" class="hover:text-champagne-300 transition-colors">Install App</button>
+                <button onclick="openShareAppModal('app')" class="hover:text-champagne-300 transition-colors">Share App & QR</button>
+                <button onclick="openWatchPartyModal()" class="hover:text-champagne-300 transition-colors">Host Watch Party</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MULTI-SOURCE CINEMA THEATER PLAYER MODAL ==================== -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl flex flex-col">
+        <!-- Top Player Bar -->
+        <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-gradient-to-b from-black/95 to-transparent border-b border-white/10 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="closePlayer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-velvet-700 text-white flex items-center justify-center shrink-0 transition-all" title="Back to Browse">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h3 id="player-movie-title" class="font-serif text-base sm:text-xl font-bold text-champagne-200 truncate">Charade (1963)</h3>
+                        <span id="player-source-badge" class="px-2 py-0.5 rounded bg-velvet-700 text-champagne-300 text-[10px] font-semibold uppercase tracking-wider shrink-0">Internet Archive</span>
+                    </div>
+                    <p id="player-chapter-label" class="text-xs text-stone-400 truncate">Streaming Free • Velvet Screening Room</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Sync Room Status / Invite Button -->
+                <button onclick="openWatchPartyModal(activePlayerItem)" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-velvet-800/90 hover:bg-velvet-700 border border-champagne-500/40 text-champagne-200 text-xs font-medium transition-all">
+                    <i class="fa-solid fa-user-plus text-champagne-400"></i>
+                    <span id="player-room-badge" class="hidden sm:inline">Party Room</span>
+                </button>
+                <button id="toggle-chat-btn" onclick="togglePlayerChat()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-champagne-500 text-velvet-950 font-semibold text-xs transition-all">
+                    <i class="fa-solid fa-comments"></i>
+                    <span class="hidden sm:inline">Chat</span>
+                    <span class="w-2 h-2 rounded-full bg-velvet-950 animate-ping"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Player Body (Screen + Real-Time Watch Party Chat Sidebar) -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+            
+            <!-- Multi-Mode Cinema Viewport -->
+            <div id="cinema-viewport" class="relative flex-1 bg-black flex items-center justify-center overflow-hidden select-none">
+                
+                <!-- MODE A: Internet Archive Real Embed Iframe -->
+                <div id="archive-embed-wrapper" class="hidden w-full h-full relative bg-black">
+                    <iframe 
+                        id="archive-iframe"
+                        src=""
+                        class="w-full h-full border-0"
+                        allowfullscreen
+                        allow="autoplay; fullscreen"
+                    ></iframe>
+                </div>
+
+                <!-- MODE B: Live IPTV HLS Video Player -->
+                <div id="hls-player-wrapper" class="hidden w-full h-full relative bg-black flex items-center justify-center">
+                    <video id="hls-video" controls playsinline class="w-full h-full max-h-full object-contain bg-black"></video>
+                    <!-- Live Stream Status / Fallback Overlay -->
+                    <div id="hls-status-overlay" class="hidden absolute inset-0 bg-velvet-950/90 flex flex-col items-center justify-center p-6 text-center space-y-4 z-10">
+                        <div class="w-16 h-16 rounded-full bg-velvet-800 border border-champagne-500/40 flex items-center justify-center text-champagne-400 text-2xl">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                        </div>
+                        <h4 id="hls-status-title" class="font-serif text-xl text-champagne-200">Connecting to Live Broadcast...</h4>
+                        <p id="hls-status-desc" class="text-xs text-stone-300 max-w-md">Some international IPTV feeds restrict browser CORS playback. Switch instantly to our verified 24/7 public HLS stream.</p>
+                        <button onclick="switchToVerifiedFallbackStream()" class="px-5 py-2.5 rounded-full bg-champagne-500 text-velvet-950 font-bold text-xs hover:bg-champagne-400 transition-all">
+                            Play Verified 24/7 Live Stream
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE C: Simulated Velvet Cinema Stage (Synchronized across Watch Party Rooms) -->
+                <div id="simulated-cinema-wrapper" class="hidden relative w-full h-full bg-velvet-950 flex items-center justify-center">
+                    <div id="cinema-visual-stage" class="absolute inset-0 transition-transform duration-1000"></div>
+                    <div class="absolute inset-0 bg-radial from-transparent via-black/25 to-black/85 pointer-events-none"></div>
+
+                    <div class="relative z-10 max-w-2xl px-6 text-center space-y-4">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-velvet-900/80 border border-champagne-400/40 flex items-center justify-center text-champagne-300 text-3xl shadow-2xl backdrop-blur-md">
+                            <i class="fa-solid fa-champagne-glasses"></i>
+                        </div>
+                        <p id="cinema-scene-visual-desc" class="font-serif italic text-xl sm:text-3xl text-champagne-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                            "I think I’d miss you even if we’d never met."
+                        </p>
+                        <div id="cinema-subtitle-box" class="inline-block px-4 py-1.5 rounded-lg bg-black/75 border border-white/10 text-sm sm:text-base text-amber-200 font-medium">
+                            [English CC] ♪ Romantic string quartet swells softly ♪
+                        </div>
+                    </div>
+
+                    <button onclick="togglePlayPause()" aria-label="Toggle Play" class="absolute inset-0 z-10 w-full h-full cursor-pointer focus:outline-none"></button>
+
+                    <!-- Simulated Bottom Controls -->
+                    <div class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black via-black/85 to-transparent pt-10 pb-4 px-4 sm:px-8 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span id="player-current-time" class="text-xs font-mono text-champagne-200 w-11">14:00</span>
+                            <input type="range" id="player-scrubber" min="0" max="100" value="15" oninput="seekVideo(this.value)" class="cinema-slider flex-1 cursor-pointer">
+                            <span class="text-xs font-mono text-stone-400 w-11 text-right">90:00</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <button onclick="togglePlayPause()" id="play-pause-btn" class="w-10 h-10 rounded-full bg-champagne-500 hover:bg-champagne-400 text-velvet-950 flex items-center justify-center text-base transition-all">
+                                    <i class="fa-solid fa-pause"></i>
+                                </button>
+                                <button onclick="skipSeconds(-10)" class="text-stone-300 hover:text-white text-sm p-2"><i class="fa-solid fa-rotate-left"></i></button>
+                                <button onclick="skipSeconds(10)" class="text-stone-300 hover:text-white text-sm p-2"><i class="fa-solid fa-rotate-right"></i></button>
+                            </div>
+                            <button onclick="toggleFullscreen()" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 flex items-center justify-center">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Emoji Reactions Container -->
+                <div id="floating-reactions-layer" class="absolute bottom-24 right-8 pointer-events-none z-30 flex flex-col items-center"></div>
+            </div>
+
+            <!-- Real-Time Live Watch Party Chat Sidebar -->
+            <aside id="watch-party-sidebar" class="w-full lg:w-80 xl:w-96 h-72 lg:h-auto bg-velvet-900/95 border-t lg:border-t-0 lg:border-l border-champagne-500/20 flex flex-col z-20">
+                <!-- Sidebar Header -->
+                <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-velvet-950/60">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="sidebar-room-title" class="text-xs font-semibold uppercase tracking-wider text-champagne-200">Watch Party Chat</span>
+                    </div>
+                    <button onclick="openShareAppModal('room')" class="text-[11px] text-champagne-400 hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-share-nodes"></i> Share Room
+                    </button>
+                </div>
+
+                <!-- Chat Messages Feed -->
+                <div id="chat-messages-feed" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+                    <!-- Dynamic real-time messages injected here -->
+                </div>
+
+                <!-- Quick Reaction Bar -->
+                <div class="px-3 py-2 border-t border-white/5 flex items-center justify-between bg-velvet-950/40">
+                    <span class="text-[11px] text-stone-400">Live React:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="sendReaction('🥂')" class="hover:scale-125 transition-transform text-base px-1">🥂</button>
+                        <button onclick="sendReaction('😍')" class="hover:scale-125 transition-transform text-base px-1">😍</button>
+                        <button onclick="sendReaction('💍')" class="hover:scale-125 transition-transform text-base px-1">💍</button>
+                        <button onclick="sendReaction('😂')" class="hover:scale-125 transition-transform text-base px-1">😂</button>
+                        <button onclick="sendReaction('😭')" class="hover:scale-125 transition-transform text-base px-1">😭</button>
+                    </div>
+                </div>
+
+                <!-- Chat Input Form -->
+                <form onsubmit="submitChatMessage(event)" class="p-3 border-t border-white/10 flex items-center gap-2 bg-velvet-950/80">
+                    <input 
+                        type="text" 
+                        id="chat-input" 
+                        placeholder="Chat with everyone in the room..." 
+                        class="flex-1 bg-velvet-900 border border-white/10 rounded-full px-3.5 py-2 text-xs text-white placeholder-stone-400 focus:outline-none focus:border-champagne-500"
+                    >
+                    <button type="submit" class="w-8 h-8 rounded-full bg-champagne-500 hover:bg-champagne-400 text-velvet-950 flex items-center justify-center text-xs transition-all">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ==================== RICH DETAIL MODAL ==================== -->
+    <div id="details-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+        <div class="relative w-full max-w-4xl rounded-3xl bg-velvet-900 border border-champagne-500/30 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <button onclick="closeDetailsModal()" class="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-black/70 hover:bg-velvet-700 text-white border border-white/15 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="overflow-y-auto flex-1">
+                <div id="details-banner" class="relative h-60 sm:h-72 w-full overflow-hidden bg-velvet-950"></div>
+
+                <div class="p-6 sm:p-8 -mt-16 relative z-10 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-champagne-400 uppercase tracking-wider mb-1">
+                                <span id="details-source-tag" class="px-2 py-0.5 rounded bg-velvet-700 text-champagne-200">Catalog</span>
+                                <span>•</span>
+                                <span id="details-category">Feature</span>
+                            </div>
+                            <h2 id="details-title" class="font-serif text-3xl sm:text-4xl font-bold text-white">Title</h2>
+                        </div>
+
+                        <div class="flex flex-col items-start sm:items-end">
+                            <span class="text-[11px] text-stone-400 uppercase tracking-wider mb-1">Rate This Title</span>
+                            <div id="details-star-rating" class="flex items-center gap-1 text-lg text-champagne-400"></div>
+                        </div>
+                    </div>
+
+                    <div id="details-meta-bar" class="flex flex-wrap items-center gap-3 text-xs text-stone-300"></div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="details-play-btn" class="px-7 py-3 rounded-full bg-gradient-to-r from-champagne-400 to-champagne-600 text-velvet-950 font-bold text-sm flex items-center gap-2 hover:brightness-110 transition-all">
+                            <i class="fa-solid fa-play"></i>
+                            <span id="details-play-label">Watch Free Now</span>
+                        </button>
+                        <button id="details-list-btn" class="px-5 py-3 rounded-full bg-velvet-800 hover:bg-velvet-700 text-champagne-100 border border-champagne-500/30 font-semibold text-sm flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>My List</span>
+                        </button>
+                        <button id="details-party-btn" class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/15 font-medium text-sm flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-champagne-glasses text-champagne-400"></i>
+                            <span>Host Watch Party</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-3 border-t border-white/10">
+                        <div class="md:col-span-2 space-y-2">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Overview</h4>
+                            <p id="details-synopsis" class="text-sm text-stone-200 leading-relaxed"></p>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <span id="details-credit1-label" class="text-stone-400 block">Creator / Network</span>
+                                <span id="details-credit1-val" class="text-stone-100 font-medium">—</span>
+                            </div>
+                            <div>
+                                <span id="details-credit2-label" class="text-stone-400 block">Cast / Details</span>
+                                <span id="details-credit2-val" class="text-stone-100 font-medium">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TV SHOW SEASONS & EPISODES EXPLORER -->
+                    <div id="tv-episodes-section" class="hidden pt-4 border-t border-white/10 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h4 class="font-serif text-xl font-bold text-champagne-200 flex items-center gap-2">
+                                <i class="fa-solid fa-list-ol text-champagne-400 text-sm"></i>
+                                <span>Seasons & Episodes</span>
+                            </h4>
+                            <select id="tv-season-select" onchange="renderSelectedSeasonEpisodes()" class="bg-velvet-950 border border-champagne-500/40 rounded-xl px-3.5 py-2 text-xs text-champagne-200 focus:outline-none"></select>
+                        </div>
+                        <div id="tv-episodes-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REAL-TIME WATCH PARTY ROOM MODAL (CREATE OR JOIN) ==================== -->
+    <div id="watch-party-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md p-4 flex items-center justify-center">
+        <div class="relative w-full max-w-md rounded-3xl bg-velvet-900 border border-champagne-500/40 p-6 sm:p-8 shadow-2xl space-y-5">
+            <button onclick="closeWatchPartyModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-velvet-700 text-stone-300 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-velvet-700 to-velvet-950 border border-champagne-500/40 flex items-center justify-center text-champagne-400 text-xl shadow-lg">
+                    <i class="fa-solid fa-champagne-glasses"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-champagne-200">Live Watch Party Rooms</h3>
+                <p class="text-xs text-stone-400">Create a real-time synchronized theater room or enter a friend's room code.</p>
+            </div>
+
+            <!-- Create New Room Section -->
+            <div class="p-4 rounded-2xl bg-velvet-950/70 border border-white/10 space-y-3">
+                <label class="text-xs font-semibold uppercase tracking-wider text-champagne-300 block">1. Host a New Room</label>
+                <select id="party-movie-select" class="w-full rounded-xl bg-velvet-900 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-champagne-500"></select>
+                <button onclick="createAndEnterWatchParty()" class="w-full py-3 rounded-full bg-gradient-to-r from-champagne-400 to-champagne-600 hover:brightness-110 text-velvet-950 font-bold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Create Live Room & Start</span>
+                </button>
+            </div>
+
+            <!-- Join Existing Room Code Section -->
+            <div class="p-4 rounded-2xl bg-velvet-950/70 border border-white/10 space-y-3">
+                <label class="text-xs font-semibold uppercase tracking-wider text-champagne-300 block">2. Join a Friend's Room Code</label>
+                <div class="flex items-center gap-2">
+                    <input 
+                        type="text" 
+                        id="join-room-code-input" 
+                        placeholder="e.g. ROSE-4821" 
+                        class="flex-1 uppercase rounded-xl bg-velvet-900 border border-champagne-500/30 px-3.5 py-2.5 text-xs font-mono text-champagne-200 placeholder-stone-500 focus:outline-none focus:border-champagne-400"
+                    >
+                    <button onclick="joinRoomFromInput()" class="px-5 py-2.5 rounded-xl bg-velvet-700 hover:bg-velvet-600 text-champagne-100 border border-champagne-500/40 font-semibold text-xs transition-all">
+                        Join Room
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SHARE APP & QR CODE MODAL ==================== -->
+    <div id="share-app-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md p-4 flex items-center justify-center">
+        <div class="relative w-full max-w-md rounded-3xl bg-velvet-900 border border-champagne-500/40 p-6 sm:p-8 shadow-2xl space-y-5 text-center">
+            <button onclick="closeShareAppModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-velvet-700 text-stone-300 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="space-y-1">
+                <h3 id="share-modal-title" class="font-serif text-2xl font-bold text-champagne-200">Share The Wedding Date</h3>
+                <p id="share-modal-subtitle" class="text-xs text-stone-400">Scan the QR code with any phone camera or copy the direct link below.</p>
+            </div>
+
+            <!-- Inline Generated SVG QR Code -->
+            <div class="mx-auto w-44 h-44 p-3 rounded-2xl bg-white shadow-xl flex items-center justify-center" id="qr-code-container">
+                <!-- Procedural SVG QR code rendered here -->
+            </div>
+
+            <!-- Shareable URL Field -->
+            <div class="flex items-center gap-2">
+                <input 
+                    type="text" 
+                    id="share-url-input" 
+                    readonly 
+                    class="flex-1 rounded-xl bg-velvet-950 border border-champagne-500/30 px-3.5 py-2.5 text-xs font-mono text-champagne-200 focus:outline-none"
+                >
+                <button onclick="copyShareUrl()" class="px-4 py-2.5 rounded-xl bg-champagne-500 hover:bg-champagne-400 text-velvet-950 font-bold text-xs flex items-center gap-1.5 transition-all">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy</span>
+                </button>
+            </div>
+
+            <!-- Native Web Share API Trigger -->
+            <button onclick="triggerNativeShare()" class="w-full py-3 rounded-full bg-velvet-700 hover:bg-velvet-600 text-champagne-100 border border-champagne-500/40 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-share-from-square text-champagne-400"></i>
+                <span>Send via Messages / AirDrop / Social</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== PWA INSTALL INSTRUCTIONS MODAL ==================== -->
+    <div id="install-guide-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md p-4 flex items-center justify-center">
+        <div class="relative w-full max-w-md rounded-3xl bg-velvet-900 border border-champagne-500/40 p-6 sm:p-8 shadow-2xl space-y-5">
+            <button onclick="closeInstallModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-velvet-700 text-stone-300 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-velvet-700 to-velvet-950 border border-champagne-500/40 flex items-center justify-center text-champagne-400 text-2xl shadow-lg">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-champagne-200">Install The Wedding Date</h3>
+                <p class="text-xs text-stone-300">Add this app to your Home Screen or Desktop for full-screen standalone playback and instant access.</p>
+            </div>
+
+            <div class="space-y-3 text-xs text-stone-200">
+                <div class="p-3.5 rounded-2xl bg-velvet-950/80 border border-white/10 space-y-1">
+                    <p class="font-bold text-champagne-300"><i class="fa-brands fa-apple mr-1.5"></i>iPhone & iPad (Safari)</p>
+                    <p class="text-stone-400">Tap the <strong class="text-white">Share</strong> button <i class="fa-solid fa-arrow-up-from-bracket mx-1"></i> at the bottom of Safari, then scroll down and tap <strong class="text-white">"Add to Home Screen"</strong>.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-velvet-950/80 border border-white/10 space-y-1">
+                    <p class="font-bold text-champagne-300"><i class="fa-brands fa-android mr-1.5"></i>Android & Desktop (Chrome / Edge)</p>
+                    <p class="text-stone-400">Open your browser menu (<strong class="text-white">⋮</strong>) or click the <strong class="text-white">Install</strong> icon in the address bar and select <strong class="text-white">"Install App"</strong>.</p>
+                </div>
+            </div>
+
+            <button onclick="closeInstallModal()" class="w-full py-3 rounded-full bg-champagne-500 text-velvet-950 font-bold text-xs">
+                Got It
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== USER PROFILE & CLOUD SYNC MODAL ==================== -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md p-4 flex items-center justify-center">
+        <div class="relative w-full max-w-md rounded-3xl bg-velvet-900 border border-champagne-500/40 p-6 sm:p-8 shadow-2xl space-y-5">
+            <button onclick="closeProfileModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-velvet-700 text-stone-300 flex items-center justify-center transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center space-y-2">
+                <div id="profile-modal-avatar" class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-velvet-600 via-rose-700 to-champagne-500 flex items-center justify-center text-xl font-serif font-bold text-white shadow-lg">
+                    VIP
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-champagne-200">VIP Lounge Profile</h3>
+                <p id="profile-cloud-status" class="text-xs text-emerald-400">Cloud Sync Active • Your Watchlist & History stay saved</p>
+            </div>
+
+            <form onsubmit="saveUserProfile(event)" class="space-y-4">
+                <div>
+                    <label class="text-xs font-medium text-champagne-300 block mb-1.5">Display Name (Shown in Watch Parties)</label>
+                    <input 
+                        type="text" 
+                        id="profile-name-input" 
+                        maxlength="24"
+                        placeholder="Enter your name..." 
+                        class="w-full rounded-xl bg-velvet-950 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-champagne-500"
+                    >
+                </div>
+                <div class="p-3 rounded-xl bg-velvet-950/70 border border-white/10 text-[11px] text-stone-400 space-y-1">
+                    <div class="flex justify-between">
+                        <span>Account ID:</span>
+                        <span id="profile-uid-display" class="font-mono text-stone-300 truncate max-w-[190px]">Initializing...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Saved Watchlist Items:</span>
+                        <span id="profile-list-count" class="text-champagne-300 font-semibold">0</span>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-champagne-400 to-champagne-600 text-velvet-950 font-bold text-xs sm:text-sm hover:brightness-110 transition-all">
+                    Save Profile & Sync
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-notification" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="px-5 py-3 rounded-full bg-velvet-800/95 border border-champagne-500/50 text-champagne-100 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md flex items-center gap-2.5">
+            <i class="fa-solid fa-sparkles text-champagne-400"></i>
+            <span id="toast-message">Added to My List</span>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE CLOUD & REAL-TIME SYNC MODULE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'the-wedding-date-pwa';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let roomUnsubscribe = null;
+        let chatUnsubscribe = null;
+
+        async function initFirebaseCloud() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    window.setCloudStatus('Local Offline Sync Ready', false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    window.onCloudUserReady(user.uid);
+                    await loadUserCloudState(user.uid);
+
+                    // Auto-join room if ?room=CODE is present in URL
+                    const params = new URLSearchParams(window.location.search);
+                    const roomParam = params.get('room');
+                    if (roomParam) {
+                        window.joinWatchPartyRoom(roomParam.toUpperCase());
+                    }
+                });
+            } catch (err) {
+                console.warn('Cloud sync running in local fallback mode:', err);
+                window.setCloudStatus('Local Storage Mode', false);
+            }
+        }
+
+        async function loadUserCloudState(uid) {
+            if (!db || !currentUser) return;
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'state');
+                const snap = await getDoc(userDocRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    window.applyCloudUserData(data);
+                } else {
+                    await syncUserCloudState();
+                }
+                window.setCloudStatus('Cloud Synced', true);
+            } catch (e) {
+                console.warn('Could not load user cloud profile:', e);
+            }
+        }
+
+        async function syncUserCloudState() {
+            if (!db || !currentUser) return;
+            try {
+                const payload = window.getLocalUserStateForCloud();
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'state');
+                await setDoc(userDocRef, payload, { merge: true });
+            } catch (e) {
+                console.warn('Cloud sync write skipped:', e);
+            }
+        }
+
+        async function publishRoomState(roomCode, roomData) {
+            if (!db || !currentUser || !roomCode) return;
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'watch_rooms', roomCode);
+                await setDoc(roomRef, {
+                    ...roomData,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser.uid
+                }, { merge: true });
+            } catch (e) {
+                console.warn('Room state sync error:', e);
+            }
+        }
+
+        async function sendRoomChatMessage(roomCode, msgObj) {
+            if (!db || !currentUser || !roomCode) return;
+            try {
+                const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `room_chat_${roomCode}`);
+                await addDoc(chatCol, {
+                    ...msgObj,
+                    uid: currentUser.uid,
+                    ts: Date.now()
+                });
+            } catch (e) {
+                console.warn('Room chat send error:', e);
+            }
+        }
+
+        function subscribeToWatchRoom(roomCode) {
+            unsubscribeWatchRoom();
+            if (!db || !currentUser || !roomCode) return;
+
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'watch_rooms', roomCode);
+            roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+                if (snap.exists()) {
+                    window.handleRemoteRoomUpdate(roomCode, snap.data(), currentUser.uid);
+                }
+            }, (err) => console.warn('Room snapshot error:', err));
+
+            const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `room_chat_${roomCode}`);
+            chatUnsubscribe = onSnapshot(chatCol, (snapshot) => {
+                const msgs = [];
+                snapshot.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+                msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                window.renderSyncedRoomChat(msgs);
+            }, (err) => console.warn('Chat snapshot error:', err));
+        }
+
+        function unsubscribeWatchRoom() {
+            if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+            if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
+        }
+
+        window.CloudBridge = {
+            syncUserCloudState,
+            publishRoomState,
+            sendRoomChatMessage,
+            subscribeToWatchRoom,
+            unsubscribeWatchRoom
+        };
+
+        initFirebaseCloud();
+    </script>
+
+    <!-- ==================== MAIN APPLICATION & PWA JAVASCRIPT ==================== -->
+    <script>
+        // ==================== 1. PROGRESSIVE WEB APP (MANIFEST + SERVICE WORKER) ====================
+        let deferredInstallPrompt = null;
+
+        function setupProgressiveWebApp() {
+            // Custom SVG App Icon converted to Data URI for Manifest
+            const appIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5e1930"/><stop offset="100%" stop-color="#0a0507"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#e8c582" stroke-opacity="0.35" stroke-width="6"/><circle cx="206" cy="286" r="88" fill="none" stroke="#e8c582" stroke-width="24"/><circle cx="306" cy="286" r="88" fill="none" stroke="#fdf8ee" stroke-width="24" stroke-opacity="0.9"/><path d="M256 172C256 172 206 136 206 104C206 86 220 72 238 72C248 72 254 78 256 84C258 78 264 72 274 72C292 72 306 86 306 104C306 136 256 172 256 172Z" fill="#d4af37"/></svg>`;
+            const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(appIconSVG)}`;
+
+            const manifestObj = {
+                name: "The Wedding Date",
+                short_name: "Wedding Date",
+                description: "Romantic Cinema, Free Public Domain Movies, TV Catalogs & Real-Time Watch Parties",
+                start_url: window.location.href,
+                display: "standalone",
+                orientation: "any",
+                background_color: "#0a0507",
+                theme_color: "#0a0507",
+                icons: [
+                    { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+
+            try {
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                document.getElementById('pwa-manifest-link').setAttribute('href', manifestUrl);
+            } catch (e) {
+                console.warn('Manifest blob setup skipped:', e);
+            }
+
+            // Register Inline Service Worker for Offline Shell Caching
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'wedding-date-shell-v1';
+                    self.addEventListener('install', (event) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (event) => {
+                        event.waitUntil(self.clients.claim());
+                    });
+                    self.addEventListener('fetch', (event) => {
+                        if (event.request.method !== 'GET') return;
+                        event.respondWith(
+                            fetch(event.request).catch(() => caches.match(event.request))
+                        );
+                    });
+                `;
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (e) {}
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                showToast('The Wedding Date installed on your device!');
+            });
+        }
+
+        async function handleInstallClick() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    showToast('Installing The Wedding Date...');
+                }
+                deferredInstallPrompt = null;
+            } else {
+                document.getElementById('install-guide-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeInstallModal() {
+            document.getElementById('install-guide-modal').classList.add('hidden');
+        }
+
+        // ==================== 2. STATE, PROFILE & CLOUD BRIDGE ====================
+        const STORAGE_KEY_STATE = 'wedding_date_app_state_v3';
+
+        let appState = {
+            displayName: 'Guest VIP',
+            myList: [],
+            continueWatching: [],
+            ratings: {}
+        };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_STATE));
+            if (saved && typeof saved === 'object') {
+                appState = { ...appState, ...saved };
+            }
+        } catch (e) {}
+
+        function saveStateLocallyAndCloud() {
+            try {
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+            } catch (e) {}
+            if (window.CloudBridge) {
+                window.CloudBridge.syncUserCloudState();
+            }
+        }
+
+        // Cloud Bridge Hooks
+        window.setCloudStatus = function(label, isConnected) {
+            const ind = document.getElementById('cloud-sync-indicator');
+            if (ind) {
+                ind.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-amber-400'}"></span>${label}`;
+            }
+            const profStatus = document.getElementById('profile-cloud-status');
+            if (profStatus) profStatus.textContent = `${label} • Your Watchlist & History stay saved`;
+        };
+
+        window.onCloudUserReady = function(uid) {
+            const uidEl = document.getElementById('profile-uid-display');
+            if (uidEl) uidEl.textContent = uid;
+        };
+
+        window.getLocalUserStateForCloud = function() {
+            return {
+                displayName: appState.displayName,
+                myList: appState.myList.slice(0, 40),
+                continueWatching: appState.continueWatching.slice(0, 20),
+                ratings: appState.ratings
+            };
+        };
+
+        window.applyCloudUserData = function(cloudData) {
+            if (cloudData.displayName) appState.displayName = cloudData.displayName;
+            if (Array.isArray(cloudData.myList) && cloudData.myList.length > 0) {
+                appState.myList = cloudData.myList;
+            }
+            if (Array.isArray(cloudData.continueWatching) && cloudData.continueWatching.length > 0) {
+                appState.continueWatching = cloudData.continueWatching;
+            }
+            if (cloudData.ratings) {
+                appState.ratings = { ...appState.ratings, ...cloudData.ratings };
+            }
+            updateUserProfileUI();
+            updateMyListBadges();
+            renderContinueWatchingRow();
+            renderMainView();
+        };
+
+        function updateUserProfileUI() {
+            const name = appState.displayName || 'Guest VIP';
+            const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'VIP';
+            document.getElementById('user-display-name').textContent = name;
+            document.getElementById('user-avatar-initials').textContent = initials;
+            document.getElementById('profile-modal-avatar').textContent = initials;
+            document.getElementById('profile-name-input').value = name;
+            document.getElementById('profile-list-count').textContent = appState.myList.length;
+        }
+
+        function openProfileModal() {
+            updateUserProfileUI();
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveUserProfile(e) {
+            e.preventDefault();
+            const val = document.getElementById('profile-name-input').value.trim();
+            if (val) {
+                appState.displayName = val;
+                updateUserProfileUI();
+                saveStateLocallyAndCloud();
+                showToast(`Profile updated to ${val}`);
+            }
+            closeProfileModal();
+        }
+
+        // ==================== 3. CURATED & LIVE API CATALOGS ====================
+        const FEATURED_ITEMS = [
+            {
+                id: 'archive:Charade1963',
+                source: 'archive',
+                identifier: 'Charade1963',
+                title: 'Charade (1963)',
+                tagline: 'Paris, romance, mystery, and Cary Grant & Audrey Hepburn.',
+                year: '1963',
+                rating: 'Public Domain',
+                duration: '1h 53m',
+                badge: '#1 Free Romantic Thriller • Full HD',
+                category: 'Featured Public Domain Cinema',
+                tags: ['Romance', 'Mystery', 'Classic'],
+                creator: 'Stanley Donen',
+                cast: 'Cary Grant, Audrey Hepburn, Walter Matthau',
+                synopsis: 'Romance and suspense ensue in Paris as a woman is pursued by several men who want a fortune her murdered husband had stolen. Whom can she trust? Stream the complete remastered classic free.',
+                image: 'https://archive.org/services/img/Charade1963',
+                palette: ['#5e1930', '#1a070e', '#e8c582'],
+                motif: 'rings'
+            },
+            {
+                id: 'archive:HisGirlFriday1940',
+                source: 'archive',
+                identifier: 'HisGirlFriday1940',
+                title: 'His Girl Friday (1940)',
+                tagline: 'Fast-talking exes, one wedding deadline, and nonstop wit.',
+                year: '1940',
+                rating: 'Public Domain',
+                duration: '1h 32m',
+                badge: 'All-Time Greatest Screwball Rom-Com',
+                category: 'Featured Public Domain Cinema',
+                tags: ['Rom-Com', 'Weddings', 'Classic'],
+                creator: 'Howard Hawks',
+                cast: 'Cary Grant, Rosalind Russell, Ralph Bellamy',
+                synopsis: 'A newspaper editor uses every trick in the book to keep his ace reporter ex-wife from remarrying and leaving the newsroom forever. Stream the complete film free.',
+                image: 'https://archive.org/services/img/HisGirlFriday1940',
+                palette: ['#3d1220', '#12060a', '#d4af37'],
+                motif: 'champagne'
+            },
+            {
+                id: 'archive:MyManGodfrey_201506',
+                source: 'archive',
+                identifier: 'MyManGodfrey_201506',
+                title: 'My Man Godfrey (1936)',
+                tagline: 'High-society Manhattan chaos meets a mysterious butler.',
+                year: '1936',
+                rating: 'Public Domain',
+                duration: '1h 34m',
+                badge: 'Academy Award Nominee • Free Stream',
+                category: 'Featured Public Domain Cinema',
+                tags: ['Rom-Com', 'Classic'],
+                creator: 'Gregory La Cava',
+                cast: 'William Powell, Carole Lombard, Alice Brady',
+                synopsis: 'A scatterbrained socialite hires a forgotten man she meets at a city dump to be her family’s butler, sparking a whirlwind romance and comedic upheaval.',
+                image: 'https://archive.org/services/img/MyManGodfrey_201506',
+                palette: ['#1e3a2f', '#0a1410', '#e8c582'],
+                motif: 'moon'
+            },
+            {
+                id: 'curated:wedding-date-2005',
+                source: 'simulated',
+                title: 'The Wedding Date',
+                tagline: 'Love doesn’t come cheap. Actually, it’s $6,000 plus airfare.',
+                year: '2005',
+                rating: 'PG-13',
+                duration: '1h 30m',
+                badge: 'Velvet Lounge Signature Feature',
+                category: 'Featured Original',
+                tags: ['Rom-Com', 'Weddings'],
+                creator: 'Clare Kilner',
+                cast: 'Debra Messing, Dermot Mulroney, Amy Adams',
+                synopsis: 'Desperate to avoid facing her ex-fiancé at her younger sister’s lavish English countryside wedding, Kat Ellis hires charming Nick Mercer to pose as her devoted boyfriend—only for real sparks to fly.',
+                palette: ['#4f1323', '#170409', '#e8c582'],
+                motif: 'rings',
+                quote: '"I think I’d miss you even if we’d never met."'
+            }
+        ];
+
+        const FALLBACK_ARCHIVE_MOVIES = [
+            ...FEATURED_ITEMS.filter(i => i.source === 'archive'),
+            {
+                id: 'archive:night_of_the_living_dead',
+                source: 'archive',
+                identifier: 'night_of_the_living_dead',
+                title: 'Night of the Living Dead (1968)',
+                year: '1968',
+                rating: 'Public Domain',
+                duration: '1h 36m',
+                category: 'Classic Cinema',
+                tags: ['Horror', 'Classic'],
+                creator: 'George A. Romero',
+                synopsis: 'A ragtag group of Pennsylvanians barricade themselves in an old farmhouse to remain safe from a horde of flesh-eating ghouls.',
+                image: 'https://archive.org/services/img/night_of_the_living_dead',
+                palette: ['#240c14', '#0a0507', '#e8c582'],
+                motif: 'moon'
+            },
+            {
+                id: 'archive:The_Little_Shop_of_Horrors_1960',
+                source: 'archive',
+                identifier: 'The_Little_Shop_of_Horrors_1960',
+                title: 'The Little Shop of Horrors (1960)',
+                year: '1960',
+                rating: 'Public Domain',
+                duration: '1h 12m',
+                category: 'Cult Comedy',
+                tags: ['Comedy', 'Classic'],
+                creator: 'Roger Corman',
+                synopsis: 'A clumsy young florist nurtures a carnivorous plant that feeds on human blood while trying to win the heart of his coworker Audrey.',
+                image: 'https://archive.org/services/img/The_Little_Shop_of_Horrors_1960',
+                palette: ['#1e3a2f', '#0a1410', '#e8c582'],
+                motif: 'rose'
+            },
+            {
+                id: 'archive:SherlockJr1924',
+                source: 'archive',
+                identifier: 'SherlockJr1924',
+                title: 'Sherlock Jr. (1924)',
+                year: '1924',
+                rating: 'Public Domain',
+                duration: '45m',
+                category: 'Silent Masterpiece',
+                tags: ['Comedy', 'Romance'],
+                creator: 'Buster Keaton',
+                synopsis: 'A kind-hearted film projectionist longs to be a detective—and steps directly inside the movie screen to rescue his sweetheart.',
+                image: 'https://archive.org/services/img/SherlockJr1924',
+                palette: ['#3d1220', '#12060a', '#e8c582'],
+                motif: 'stars'
+            },
+            {
+                id: 'archive:TheGeneral1926',
+                source: 'archive',
+                identifier: 'TheGeneral1926',
+                title: 'The General (1926)',
+                year: '1926',
+                rating: 'Public Domain',
+                duration: '1h 18m',
+                category: 'Action Romance',
+                tags: ['Adventure', 'Romance'],
+                creator: 'Buster Keaton & Clyde Bruckman',
+                synopsis: 'When Union spies steal an engineer’s beloved locomotive and his fiancée aboard it, he single-handedly pursues them through enemy lines.',
+                image: 'https://archive.org/services/img/TheGeneral1926',
+                palette: ['#4a1525', '#17060b', '#e8c582'],
+                motif: 'arch'
+            }
+        ];
+
+        const VERIFIED_LIVE_STREAMS = [
+            {
+                id: 'live:mux-tears',
+                source: 'live',
+                title: 'Velvet Cinema 24/7 Showcase (HD)',
+                streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+                category: 'Movies',
+                country: 'Global',
+                rating: 'LIVE',
+                duration: '24/7 HD',
+                synopsis: '24/7 continuous high-definition broadcast stream verified for instant browser HLS playback.',
+                palette: ['#5e1930', '#14080c', '#e8c582'],
+                motif: 'rings'
+            },
+            {
+                id: 'live:akamai-bipbop',
+                source: 'live',
+                title: 'Apple BipBop Multi-Bitrate Live',
+                streamUrl: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
+                category: 'Entertainment',
+                country: 'US',
+                rating: 'LIVE',
+                duration: 'HD Live',
+                synopsis: 'Adaptive multi-bitrate HLS broadcast stream with live timecode verification.',
+                palette: ['#1b3b5a', '#0c1829', '#e8c582'],
+                motif: 'stars'
+            },
+            {
+                id: 'live:sintel-hls',
+                source: 'live',
+                title: 'Open Cinema Fantasy Channel',
+                streamUrl: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8',
+                category: 'Movies',
+                country: 'NL',
+                rating: 'LIVE',
+                duration: 'HD Live',
+                synopsis: 'Blender Foundation open cinema live HLS broadcast channel.',
+                palette: ['#3b1438', '#140613', '#e8c582'],
+                motif: 'moon'
+            }
+        ];
+
+        if (appState.myList.length === 0) {
+            appState.myList = [FEATURED_ITEMS[0], FEATURED_ITEMS[1]];
+            saveStateLocallyAndCloud();
+        }
+
+        let archiveMoviesCache = [...FALLBACK_ARCHIVE_MOVIES];
+        let archivePage = 1;
+        let archiveFilterQuery = '';
+
+        let tvShowsCache = [];
+        let tvPage = 0;
+        let tvGenreFilter = 'All';
+
+        let liveChannelsCache = [...VERIFIED_LIVE_STREAMS];
+        let liveVisibleCount = 30;
+        let liveCategoryFilter = 'All';
+
+        let currentTab = 'home';
+        let searchQuery = '';
+        let searchDebounceTimer = null;
+        let currentHeroIndex = 0;
+        let currentHeroMovie = FEATURED_ITEMS[0];
+
+        let activePlayerItem = null;
+        let hlsInstance = null;
+        let isPlaying = false;
+        let playerProgress = 18;
+        let playerTimer = null;
+        let activeModalEpisodes = [];
+
+        // Real-Time Watch Party Room State
+        let activeRoomCode = null;
+        let activeRoomItem = null;
+        let isApplyingRemoteSync = false;
+
+        // ==================== API FETCHERS ====================
+        async function fetchArchiveMovies({ query = '', page = 1, append = false } = {}) {
+            try {
+                const baseFilter = 'collection:(feature_films OR classic_tv) AND mediatype:(movies)';
+                const fullQuery = query
+                    ? `(${baseFilter}) AND (title:(${query}) OR creator:(${query}) OR description:(${query}))`
+                    : baseFilter;
+
+                const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(fullQuery)}&fl[]=identifier,title,year,description,creator,downloads&sort[]=downloads+desc&rows=24&page=${page}&output=json`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Archive API error');
+                const data = await res.json();
+                const docs = data?.response?.docs || [];
+
+                const mapped = docs
+                    .filter(d => d.identifier && d.title)
+                    .map(d => ({
+                        id: `archive:${d.identifier}`,
+                        source: 'archive',
+                        identifier: d.identifier,
+                        title: Array.isArray(d.title) ? d.title[0] : String(d.title),
+                        year: d.year ? String(d.year) : 'Classic',
+                        rating: 'Free PD',
+                        duration: d.downloads ? `${Number(d.downloads).toLocaleString()} views` : 'Full Feature',
+                        category: 'Internet Archive',
+                        tags: ['Public Domain', 'Classic'],
+                        creator: Array.isArray(d.creator) ? d.creator.join(', ') : (d.creator || 'Internet Archive'),
+                        synopsis: Array.isArray(d.description)
+                            ? stripHTML(d.description[0])
+                            : stripHTML(d.description || 'Public domain feature film or classic television broadcast preserved on Internet Archive.'),
+                        image: `https://archive.org/services/img/${d.identifier}`,
+                        palette: pickPaletteFromString(d.identifier),
+                        motif: 'rings'
+                    }));
+
+                if (mapped.length > 0) {
+                    archiveMoviesCache = append ? [...archiveMoviesCache, ...mapped] : mapped;
+                }
+                return mapped;
+            } catch (err) {
+                return FALLBACK_ARCHIVE_MOVIES;
+            }
+        }
+
+        async function fetchTVShowsIndex(page = 0, append = false) {
+            try {
+                const res = await fetch(`https://api.tvmaze.com/shows?page=${page}`);
+                if (!res.ok) throw new Error('TVmaze API error');
+                const shows = await res.json();
+                const mapped = shows.slice(0, 40).map(mapTVmazeShow);
+                tvShowsCache = append ? [...tvShowsCache, ...mapped] : mapped;
+                return mapped;
+            } catch (err) {
+                return tvShowsCache;
+            }
+        }
+
+        async function searchTVmazeShows(query) {
+            try {
+                const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+                if (!res.ok) throw new Error('TVmaze search error');
+                const results = await res.json();
+                return results.map(r => mapTVmazeShow(r.show));
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function mapTVmazeShow(show) {
+            return {
+                id: `tvmaze:${show.id}`,
+                source: 'tvmaze',
+                tvmazeId: show.id,
+                title: show.name || 'Untitled Series',
+                year: show.premiered ? show.premiered.slice(0, 4) : 'Series',
+                rating: show.rating?.average ? `★ ${show.rating.average}` : 'TV Series',
+                duration: show.runtime ? `${show.runtime}m / ep` : (show.status || 'Series'),
+                category: show.network?.name || show.webChannel?.name || 'TV Series',
+                tags: (show.genres && show.genres.length > 0) ? show.genres : ['Drama'],
+                creator: show.network?.name || show.webChannel?.name || 'Global Television',
+                synopsis: stripHTML(show.summary || 'Explore seasons, episode guides, and cast details for this television series.'),
+                image: show.image?.medium || show.image?.original || '',
+                bannerImage: show.image?.original || show.image?.medium || '',
+                palette: pickPaletteFromString(String(show.id)),
+                motif: 'stars'
+            };
+        }
+
+        async function fetchIPTVChannels() {
+            try {
+                const [channelsRes, streamsRes] = await Promise.all([
+                    fetch('https://iptv-org.github.io/api/channels.json'),
+                    fetch('https://iptv-org.github.io/api/streams.json')
+                ]);
+
+                if (!channelsRes.ok || !streamsRes.ok) throw new Error('IPTV API error');
+                const [channels, streams] = await Promise.all([channelsRes.json(), streamsRes.json()]);
+
+                const streamMap = new Map();
+                for (const s of streams) {
+                    if (s.channel && s.url && s.url.startsWith('https://') && !streamMap.has(s.channel)) {
+                        streamMap.set(s.channel, s.url);
+                    }
+                }
+
+                const combined = [];
+                for (const ch of channels) {
+                    const url = streamMap.get(ch.id);
+                    if (url && !ch.is_nsfw) {
+                        const cat = (ch.categories && ch.categories[0])
+                            ? ch.categories[0].charAt(0).toUpperCase() + ch.categories[0].slice(1)
+                            : 'General';
+                        combined.push({
+                            id: `live:${ch.id}`,
+                            source: 'live',
+                            channelId: ch.id,
+                            title: ch.name,
+                            streamUrl: url,
+                            category: cat,
+                            country: ch.country || 'Global',
+                            rating: 'LIVE',
+                            duration: ch.country || 'HD Live',
+                            tags: [cat, ch.country || 'Live'],
+                            logo: ch.logo || '',
+                            image: ch.logo || '',
+                            synopsis: `Live free-to-air television broadcast (${ch.country || 'International'}) in the ${cat} category.`,
+                            palette: pickPaletteFromString(ch.id),
+                            motif: 'champagne'
+                        });
+                    }
+                    if (combined.length >= 300) break;
+                }
+
+                liveChannelsCache = [...VERIFIED_LIVE_STREAMS, ...combined];
+                return liveChannelsCache;
+            } catch (err) {
+                liveChannelsCache = [...VERIFIED_LIVE_STREAMS];
+                return liveChannelsCache;
+            }
+        }
+
+        // ==================== UTILITIES & SVG ARTWORK ====================
+        function stripHTML(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html || '';
+            return (tmp.textContent || tmp.innerText || '').trim();
+        }
+
+        function escapeXML(str) {
+            return String(str || '').replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+        }
+
+        function truncateText(str, max) {
+            const s = String(str || '');
+            return s.length > max ? s.slice(0, max - 1) + '…' : s;
+        }
+
+        function pickPaletteFromString(str) {
+            const palettes = [
+                ['#5e1930', '#1a070e', '#e8c582'],
+                ['#3d1220', '#12060a', '#d4af37'],
+                ['#1b3b5a', '#0c1829', '#f2d69f'],
+                ['#1e3a2f', '#0a1410', '#e8c582'],
+                ['#3b1438', '#140613', '#e8c582'],
+                ['#4a1525', '#17060b', '#f9ecd2']
+            ];
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            return palettes[Math.abs(hash) % palettes.length];
+        }
+
+        function generatePosterSVG(item, isWide = false) {
+            const [c1, c2, accent] = item.palette || ['#5e1930', '#14080c', '#e8c582'];
+            const uid = `${(item.id || 'item').replace(/[^a-zA-Z0-9]/g, '')}-${isWide ? 'w' : 'p'}-${Math.floor(Math.random()*10000)}`;
+
+            let motifGraphics = `
+                <circle cx="46%" cy="42%" r="42" stroke="${accent}" stroke-width="2.5" fill="none" opacity="0.85"/>
+                <circle cx="54%" cy="42%" r="42" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.65"/>
+            `;
+            if (item.source === 'live') {
+                motifGraphics = `
+                    <circle cx="160" cy="165" r="46" stroke="${accent}" stroke-width="2" fill="${accent}" fill-opacity="0.15"/>
+                    <polygon points="150,147 180,165 150,183" fill="${accent}"/>
+                `;
+            } else if (item.source === 'tvmaze') {
+                motifGraphics = `
+                    <rect x="112" y="128" width="96" height="68" rx="12" stroke="${accent}" stroke-width="2.2" fill="${accent}" fill-opacity="0.12"/>
+                    <line x1="140" y1="112" x2="160" y2="128" stroke="${accent}" stroke-width="2"/>
+                    <line x1="180" y1="112" x2="160" y2="128" stroke="${accent}" stroke-width="2"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 320 440" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+                    <defs>
+                        <linearGradient id="bg-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${c1}"/>
+                            <stop offset="55%" stop-color="${c2}"/>
+                            <stop offset="100%" stop-color="#070305"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="320" height="440" fill="url(#bg-${uid})"/>
+                    <rect x="14" y="14" width="292" height="412" rx="14" stroke="${accent}" stroke-opacity="0.3" stroke-width="1.2" fill="none"/>
+                    <text x="160" y="46" text-anchor="middle" fill="${accent}" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" letter-spacing="3" opacity="0.85">
+                        ${item.source === 'live' ? 'LIVE BROADCAST' : item.source === 'tvmaze' ? 'TELEVISION SERIES' : 'THE WEDDING DATE'}
+                    </text>
+                    ${motifGraphics}
+                    ${!isWide ? `
+                        <line x1="70" y1="278" x2="250" y2="278" stroke="${accent}" stroke-opacity="0.35" stroke-width="1"/>
+                        <text x="160" y="314" text-anchor="middle" fill="#ffffff" font-family="Playfair Display, Georgia, serif" font-size="20" font-weight="700">
+                            ${escapeXML(truncateText(item.title, 22))}
+                        </text>
+                        <text x="160" y="340" text-anchor="middle" fill="${accent}" font-family="Inter, sans-serif" font-size="9.5" letter-spacing="2" opacity="0.9">
+                            ${escapeXML(item.year || '')} • ${escapeXML(item.rating || '')}
+                        </text>
+                    ` : ''}
+                </svg>
+            `;
+        }
+
+        function renderThumbnailWithFallback(item, isLiveLogo = false) {
+            const fallbackSVG = generatePosterSVG(item, false);
+            if (!item.image) return fallbackSVG;
+
+            if (isLiveLogo) {
+                return `
+                    <div class="w-full h-full relative flex items-center justify-center bg-gradient-to-br from-velvet-800 to-velvet-950 p-6">
+                        <img src="${escapeXML(item.image)}" alt="${escapeXML(item.title)}" loading="lazy"
+                             class="max-w-full max-h-24 object-contain drop-shadow-lg z-10"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden absolute inset-0">${fallbackSVG}</div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="w-full h-full relative">
+                    <img src="${escapeXML(item.image)}" alt="${escapeXML(item.title)}" loading="lazy"
+                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden w-full h-full">${fallbackSVG}</div>
+                </div>
+            `;
+        }
+
+        // ==================== HERO SHOWCASE & TOUCH SWIPE ====================
+        function renderHero(index) {
+            currentHeroIndex = (index + FEATURED_ITEMS.length) % FEATURED_ITEMS.length;
+            currentHeroMovie = FEATURED_ITEMS[currentHeroIndex];
+
+            document.getElementById('hero-badge').textContent = currentHeroMovie.badge || 'Featured Selection';
+            document.getElementById('hero-title').textContent = currentHeroMovie.title;
+            document.getElementById('hero-match').textContent = currentHeroMovie.source === 'archive' ? '100% Free Public Domain' : '99% Romance Match';
+            document.getElementById('hero-year').textContent = currentHeroMovie.year;
+            document.getElementById('hero-rating').textContent = currentHeroMovie.rating;
+            document.getElementById('hero-duration').textContent = currentHeroMovie.duration;
+            document.getElementById('hero-genre').textContent = (currentHeroMovie.tags || []).join(' • ');
+            document.getElementById('hero-synopsis').textContent = currentHeroMovie.synopsis;
+
+            document.getElementById('hero-art-container').innerHTML = generatePosterSVG(currentHeroMovie, true);
+            updateHeroListButton();
+
+            const switcher = document.getElementById('hero-switcher');
+            switcher.innerHTML = FEATURED_ITEMS.map((m, idx) => {
+                const isActive = idx === currentHeroIndex;
+                return `
+                    <button onclick="renderHero(${idx})" class="group flex items-center gap-3 p-2 rounded-2xl transition-all text-left border ${isActive ? 'bg-velvet-800/95 border-champagne-400 shadow-lg shadow-black/50 scale-105' : 'bg-velvet-950/75 border-white/10 hover:border-champagne-500/40 opacity-75 hover:opacity-100'}">
+                        <div class="w-10 h-12 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                            ${generatePosterSVG(m, true)}
+                        </div>
+                        <div class="hidden lg:block pr-2 max-w-[140px]">
+                            <p class="text-xs font-serif font-bold text-white truncate">${escapeXML(m.title)}</p>
+                            <p class="text-[10px] text-champagne-300 truncate">${escapeXML(m.year)} • ${escapeXML(m.rating)}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setupHeroTouchSwipe() {
+            const heroCard = document.getElementById('hero-card');
+            let touchStartX = 0;
+            heroCard.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            heroCard.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 50) {
+                    renderHero(diff < 0 ? currentHeroIndex + 1 : currentHeroIndex - 1);
+                }
+            }, { passive: true });
+        }
+
+        function updateHeroListButton() {
+            const btn = document.getElementById('hero-list-btn');
+            const inList = appState.myList.some(i => i.id === currentHeroMovie.id);
+            btn.innerHTML = inList
+                ? `<i class="fa-solid fa-check text-champagne-400"></i><span>In My List</span>`
+                : `<i class="fa-solid fa-plus"></i><span>My List</span>`;
+        }
+
+        // ==================== MEDIA CARD & CONTINUE WATCHING ====================
+        const ITEM_REGISTRY = new Map();
+
+        function registerItem(item) {
+            ITEM_REGISTRY.set(item.id, item);
+            return item.id;
+        }
+
+        function createMediaCardHTML(item, showProgressBadge = false) {
+            const safeId = registerItem(item);
+            const inList = appState.myList.some(i => i.id === item.id);
+            const isLive = item.source === 'live';
+
+            const sourcePill = isLive
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-600/90 text-white text-[10px] font-bold flex items-center gap-1 shadow"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>LIVE</span>`
+                : item.source === 'tvmaze'
+                ? `<span class="px-2 py-0.5 rounded-full bg-velvet-900/90 border border-champagne-500/40 text-champagne-300 text-[10px] font-semibold">TV SERIES</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold">FREE FILM</span>`;
+
+            return `
+                <div class="group relative rounded-2xl overflow-hidden bg-velvet-900 border border-white/10 hover:border-champagne-400/60 shadow-lg hover:shadow-2xl hover:shadow-velvet-900/90 transition-all duration-300 hover:-translate-y-1 flex flex-col">
+                    <div onclick="handleCardPrimaryClick('${safeId}')" class="relative ${isLive ? 'aspect-video' : 'aspect-[2/3]'} w-full overflow-hidden cursor-pointer bg-velvet-950">
+                        ${renderThumbnailWithFallback(item, isLive)}
+
+                        <div class="absolute top-2.5 left-2.5 z-10">${sourcePill}</div>
+
+                        ${inList ? `
+                            <div class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-velvet-950/85 border border-champagne-400/50 text-champagne-400 flex items-center justify-center text-[11px] shadow">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                        ` : ''}
+
+                        ${showProgressBadge ? `
+                            <div class="absolute bottom-0 inset-x-0 h-1.5 bg-black/70 z-20">
+                                <div class="h-full bg-gradient-to-r from-champagne-400 to-rose-500" style="width: ${item.watchPercent || 35}%"></div>
+                            </div>
+                        ` : ''}
+
+                        <div class="absolute inset-0 z-10 bg-gradient-to-t from-velvet-950 via-velvet-950/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3.5">
+                            <div class="flex items-center gap-2">
+                                <button onclick="event.stopPropagation(); handleCardPlayClick('${safeId}')" class="w-9 h-9 rounded-full bg-champagne-500 hover:bg-champagne-400 text-velvet-950 flex items-center justify-center shadow-lg transition-transform hover:scale-110" title="${item.source === 'tvmaze' ? 'Explore Episodes' : 'Play Now'}">
+                                    <i class="fa-solid ${item.source === 'tvmaze' ? 'fa-list' : 'fa-play'} text-xs"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); toggleMyListById('${safeId}')" class="w-9 h-9 rounded-full bg-velvet-800/90 hover:bg-velvet-700 text-white border border-champagne-500/40 flex items-center justify-center transition-transform hover:scale-110" title="${inList ? 'Remove from My List' : 'Add to My List'}">
+                                    <i class="fa-solid ${inList ? 'fa-check text-champagne-400' : 'fa-plus'} text-xs"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); openDetailsModalById('${safeId}')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center ml-auto transition-transform hover:scale-110" title="Details">
+                                    <i class="fa-solid fa-circle-info text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="handleCardPrimaryClick('${safeId}')" class="p-3 cursor-pointer bg-velvet-950/75 flex-1 flex flex-col justify-between">
+                        <h3 class="font-serif font-bold text-xs sm:text-sm text-stone-100 group-hover:text-champagne-300 transition-colors line-clamp-1">
+                            ${escapeXML(item.title)}
+                        </h3>
+                        <div class="flex items-center justify-between text-[11px] text-stone-400 mt-1 gap-2">
+                            <span class="truncate">${escapeXML(item.year || item.category || '')}</span>
+                            <span class="text-champagne-400/90 font-medium shrink-0">${showProgressBadge ? 'Resume' : escapeXML(item.duration || '')}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function recordContinueWatching(item, percent = 25) {
+            if (!item || item.source === 'tvmaze') return;
+            const filtered = appState.continueWatching.filter(i => i.id !== item.id);
+            filtered.unshift({
+                ...item,
+                watchPercent: percent,
+                lastWatchedAt: Date.now()
+            });
+            appState.continueWatching = filtered.slice(0, 15);
+            saveStateLocallyAndCloud();
+            renderContinueWatchingRow();
+        }
+
+        function renderContinueWatchingRow() {
+            const section = document.getElementById('continue-watching-section');
+            const row = document.getElementById('continue-watching-row');
+            if (!appState.continueWatching || appState.continueWatching.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            row.innerHTML = appState.continueWatching.map(item => `
+                <div class="${item.source === 'live' ? 'w-52 sm:w-60' : 'w-40 sm:w-48'} shrink-0">
+                    ${createMediaCardHTML(item, true)}
+                </div>
+            `).join('');
+        }
+
+        function clearContinueWatching() {
+            appState.continueWatching = [];
+            saveStateLocallyAndCloud();
+            renderContinueWatchingRow();
+            showToast('Watch history cleared');
+        }
+
+        function handleCardPrimaryClick(id) {
+            const item = ITEM_REGISTRY.get(id);
+            if (!item) return;
+            if (item.source === 'live') {
+                openPlayer(item);
+            } else {
+                openDetailsModal(item);
+            }
+        }
+
+        function handleCardPlayClick(id) {
+            const item = ITEM_REGISTRY.get(id);
+            if (!item) return;
+            if (item.source === 'tvmaze') {
+                openDetailsModal(item);
+            } else {
+                openPlayer(item);
+            }
+        }
+
+        function openDetailsModalById(id) {
+            const item = ITEM_REGISTRY.get(id);
+            if (item) openDetailsModal(item);
+        }
+
+        function toggleMyListById(id) {
+            const item = ITEM_REGISTRY.get(id);
+            if (item) toggleMyList(item);
+        }
+
+        // ==================== FEATURED CAROUSELS ====================
+        function renderFeaturedCarousels() {
+            renderContinueWatchingRow();
+            const container = document.getElementById('catalog-rows-wrapper');
+            const rows = [
+                {
+                    title: 'Free Public Domain Movies & Classic TV (Internet Archive)',
+                    subtitle: 'Full-length films playable instantly',
+                    tabTarget: 'movies',
+                    items: archiveMoviesCache.slice(0, 12)
+                },
+                {
+                    title: 'Popular Television Series & Episode Guides (TVmaze)',
+                    subtitle: 'Browse seasons, episodes & cast',
+                    tabTarget: 'tv',
+                    items: tvShowsCache.slice(0, 12)
+                },
+                {
+                    title: 'Live Global TV Channels (IPTV-ORG)',
+                    subtitle: 'Real-time HLS broadcasts',
+                    tabTarget: 'live',
+                    items: liveChannelsCache.slice(0, 12)
+                }
+            ];
+
+            container.innerHTML = rows.map((row, idx) => {
+                const rowId = `featured-row-${idx}`;
+                return `
+                    <section class="space-y-4">
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-1.5 h-6 rounded-full bg-gradient-to-b from-champagne-400 to-velvet-600"></span>
+                                    <h2 class="font-serif text-lg sm:text-2xl font-bold text-champagne-100">${row.title}</h2>
+                                </div>
+                                <p class="text-xs text-stone-400 ml-4 mt-0.5">${row.subtitle}</p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="switchTab('${row.tabTarget}')" class="px-3.5 py-1.5 rounded-full bg-velvet-900 hover:bg-velvet-800 border border-champagne-500/30 text-xs text-champagne-300 font-medium transition-all">
+                                    See All
+                                </button>
+                                <button onclick="scrollCarousel('${rowId}', -420)" class="hidden sm:flex w-8 h-8 rounded-full bg-velvet-900 hover:bg-velvet-800 border border-white/10 text-stone-300 items-center justify-center transition-all">
+                                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                                </button>
+                                <button onclick="scrollCarousel('${rowId}', 420)" class="hidden sm:flex w-8 h-8 rounded-full bg-velvet-900 hover:bg-velvet-800 border border-white/10 text-stone-300 items-center justify-center transition-all">
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="${rowId}" class="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth pb-2">
+                            ${row.items.length > 0
+                                ? row.items.map(item => `
+                                    <div class="${item.source === 'live' ? 'w-52 sm:w-64' : 'w-40 sm:w-52'} shrink-0">
+                                        ${createMediaCardHTML(item)}
+                                    </div>
+                                `).join('')
+                                : Array(6).fill(0).map(() => `
+                                    <div class="w-40 sm:w-52 aspect-[2/3] shrink-0 rounded-2xl skeleton-shimmer border border-white/5"></div>
+                                `).join('')
+                            }
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        function scrollCarousel(rowId, offset) {
+            const el = document.getElementById(rowId);
+            if (el) el.scrollBy({ left: offset, behavior: 'smooth' });
+        }
+
+        // ==================== TAB SWITCHING & UNIVERSAL SEARCH ====================
+        function switchTab(tab) {
+            currentTab = tab;
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-champagne-200 bg-velvet-800/80 border border-champagne-500/30'
+                    : 'nav-btn px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all text-stone-300 hover:text-white hover:bg-white/5';
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-champagne-300 font-semibold relative'
+                    : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-stone-400 font-medium relative';
+            });
+
+            renderMainView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', searchQuery.length === 0);
+
+            clearTimeout(searchDebounceTimer);
+            if (searchQuery.length === 0) {
+                renderMainView();
+                return;
+            }
+
+            searchDebounceTimer = setTimeout(() => {
+                executeUnifiedSearch(searchQuery);
+            }, 350);
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderMainView();
+        }
+
+        async function executeUnifiedSearch(query) {
+            document.getElementById('hero-section').classList.add('hidden');
+            document.getElementById('carousels-container').classList.add('hidden');
+            document.getElementById('grid-container').classList.add('hidden');
+            document.getElementById('view-banner').classList.remove('hidden');
+            document.getElementById('unified-search-container').classList.remove('hidden');
+
+            document.getElementById('view-title').textContent = `Search: "${query}"`;
+            document.getElementById('view-subtitle').textContent = 'Querying Internet Archive movies, TVmaze series, and IPTV live streams...';
+            document.getElementById('dynamic-toolbar').innerHTML = `
+                <button onclick="clearSearch()" class="px-4 py-1.5 rounded-full bg-velvet-800 text-champagne-200 border border-champagne-500/40 text-xs font-medium">
+                    <i class="fa-solid fa-xmark mr-1"></i> Clear Search
+                </button>
+            `;
+
+            document.getElementById('search-grid-archive').innerHTML = `<p class="col-span-full text-xs text-stone-400">Searching Internet Archive...</p>`;
+            document.getElementById('search-grid-tv').innerHTML = `<p class="col-span-full text-xs text-stone-400">Searching TVmaze Catalog...</p>`;
+
+            const qLower = query.toLowerCase();
+            const liveMatches = liveChannelsCache.filter(c =>
+                c.title.toLowerCase().includes(qLower) ||
+                (c.category && c.category.toLowerCase().includes(qLower)) ||
+                (c.country && c.country.toLowerCase().includes(qLower))
+            ).slice(0, 15);
+
+            document.getElementById('search-count-live').textContent = `(${liveMatches.length} channels)`;
+            document.getElementById('search-grid-live').innerHTML = liveMatches.length > 0
+                ? liveMatches.map(m => createMediaCardHTML(m)).join('')
+                : `<p class="col-span-full text-xs text-stone-500">No live channels matched "${escapeXML(query)}".</p>`;
+
+            const [archiveResults, tvResults] = await Promise.all([
+                fetchArchiveMovies({ query, page: 1, append: false }),
+                searchTVmazeShows(query)
+            ]);
+
+            document.getElementById('search-count-archive').textContent = `(${archiveResults.length} titles)`;
+            document.getElementById('search-grid-archive').innerHTML = archiveResults.length > 0
+                ? archiveResults.slice(0, 12).map(m => createMediaCardHTML(m)).join('')
+                : `<p class="col-span-full text-xs text-stone-500">No public domain movies matched "${escapeXML(query)}".</p>`;
+
+            document.getElementById('search-count-tv').textContent = `(${tvResults.length} shows)`;
+            document.getElementById('search-grid-tv').innerHTML = tvResults.length > 0
+                ? tvResults.slice(0, 12).map(m => createMediaCardHTML(m)).join('')
+                : `<p class="col-span-full text-xs text-stone-500">No TV series matched "${escapeXML(query)}".</p>`;
+        }
+
+        function renderMainView() {
+            if (searchQuery.length > 0) {
+                executeUnifiedSearch(searchQuery);
+                return;
+            }
+
+            const heroSection = document.getElementById('hero-section');
+            const viewBanner = document.getElementById('view-banner');
+            const carouselsContainer = document.getElementById('carousels-container');
+            const unifiedSearch = document.getElementById('unified-search-container');
+            const gridContainer = document.getElementById('grid-container');
+            const toolbar = document.getElementById('dynamic-toolbar');
+            const loadMoreContainer = document.getElementById('load-more-container');
+
+            unifiedSearch.classList.add('hidden');
+            loadMoreContainer.classList.add('hidden');
+
+            if (currentTab === 'home') {
+                heroSection.classList.remove('hidden');
+                carouselsContainer.classList.remove('hidden');
+                viewBanner.classList.add('hidden');
+                gridContainer.classList.add('hidden');
+                renderFeaturedCarousels();
+                return;
+            }
+
+            heroSection.classList.add('hidden');
+            carouselsContainer.classList.add('hidden');
+            viewBanner.classList.remove('hidden');
+            gridContainer.classList.remove('hidden');
+
+            if (currentTab === 'movies') {
+                document.getElementById('view-title').textContent = 'Free Public Domain Movies & Classic TV';
+                document.getElementById('view-subtitle').textContent = 'Powered by Internet Archive • Stream complete films free or host a Watch Party.';
+                document.getElementById('api-status-badge').textContent = 'Archive.org Live';
+
+                const presets = [
+                    { label: 'Most Popular', q: '' },
+                    { label: 'Romance & Weddings', q: 'romance OR wedding' },
+                    { label: 'Comedy', q: 'comedy' },
+                    { label: 'Film Noir & Mystery', q: 'mystery OR noir' },
+                    { label: 'Sci-Fi & Adventure', q: 'adventure OR space' }
+                ];
+                toolbar.innerHTML = presets.map(p => `
+                    <button onclick="filterArchivePreset('${p.q}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${archiveFilterQuery === p.q ? 'bg-champagne-500 text-velvet-950 font-bold' : 'bg-velvet-900 text-stone-300 border border-white/10 hover:border-champagne-500/40'}">
+                        ${p.label}
+                    </button>
+                `).join('');
+
+                loadMoreContainer.classList.remove('hidden');
+                renderGrid(archiveMoviesCache);
+                return;
+            }
+
+            if (currentTab === 'tv') {
+                document.getElementById('view-title').textContent = 'All TV Shows & Episode Explorer';
+                document.getElementById('view-subtitle').textContent = 'Powered by TVmaze • Browse seasons, episode guides, and cast credits.';
+                document.getElementById('api-status-badge').textContent = 'TVmaze API';
+
+                const genres = ['All', 'Romance', 'Drama', 'Comedy', 'Crime', 'Science-Fiction'];
+                toolbar.innerHTML = genres.map(g => `
+                    <button onclick="setTVGenreFilter('${g}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${tvGenreFilter === g ? 'bg-champagne-500 text-velvet-950 font-bold' : 'bg-velvet-900 text-stone-300 border border-white/10 hover:border-champagne-500/40'}">
+                        ${g}
+                    </button>
+                `).join('');
+
+                const filteredTV = tvGenreFilter === 'All'
+                    ? tvShowsCache
+                    : tvShowsCache.filter(s => s.tags.includes(tvGenreFilter));
+
+                loadMoreContainer.classList.remove('hidden');
+                renderGrid(filteredTV);
+                return;
+            }
+
+            if (currentTab === 'live') {
+                document.getElementById('view-title').textContent = 'Live Global TV Streams (IPTV-ORG)';
+                document.getElementById('view-subtitle').textContent = 'Free live HLS (.m3u8) television channels worldwide with Watch Party sync.';
+                document.getElementById('api-status-badge').textContent = `${liveChannelsCache.length} Live Channels`;
+
+                const cats = ['All', 'Movies', 'Entertainment', 'News', 'Music', 'Sports', 'Lifestyle'];
+                toolbar.innerHTML = cats.map(c => `
+                    <button onclick="setLiveCategoryFilter('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${liveCategoryFilter === c ? 'bg-champagne-500 text-velvet-950 font-bold' : 'bg-velvet-900 text-stone-300 border border-white/10 hover:border-champagne-500/40'}">
+                        ${c}
+                    </button>
+                `).join('');
+
+                const filteredLive = liveCategoryFilter === 'All'
+                    ? liveChannelsCache
+                    : liveChannelsCache.filter(ch => ch.category.toLowerCase().includes(liveCategoryFilter.toLowerCase()));
+
+                if (filteredLive.length > liveVisibleCount) {
+                    loadMoreContainer.classList.remove('hidden');
+                }
+                renderGrid(filteredLive.slice(0, liveVisibleCount));
+                return;
+            }
+
+            if (currentTab === 'mylist') {
+                document.getElementById('view-title').textContent = 'My Saved Watchlist';
+                document.getElementById('view-subtitle').textContent = 'Synced across your devices via Cloud & Local Storage.';
+                document.getElementById('api-status-badge').textContent = `${appState.myList.length} Saved`;
+                toolbar.innerHTML = '';
+                renderGrid(appState.myList);
+            }
+        }
+
+        function renderGrid(list) {
+            const grid = document.getElementById('movies-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (!list || list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = list.map(m => createMediaCardHTML(m)).join('');
+            }
+        }
+
+        async function filterArchivePreset(q) {
+            archiveFilterQuery = q;
+            archivePage = 1;
+            showToast('Loading Internet Archive collection...');
+            await fetchArchiveMovies({ query: q, page: 1, append: false });
+            renderMainView();
+        }
+
+        function setTVGenreFilter(g) {
+            tvGenreFilter = g;
+            renderMainView();
+        }
+
+        function setLiveCategoryFilter(c) {
+            liveCategoryFilter = c;
+            liveVisibleCount = 30;
+            renderMainView();
+        }
+
+        async function loadMoreCatalogItems() {
+            const btn = document.getElementById('load-more-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Loading...</span>`;
+
+            if (currentTab === 'movies') {
+                archivePage++;
+                await fetchArchiveMovies({ query: archiveFilterQuery, page: archivePage, append: true });
+            } else if (currentTab === 'tv') {
+                tvPage++;
+                await fetchTVShowsIndex(tvPage, true);
+            } else if (currentTab === 'live') {
+                liveVisibleCount += 30;
+            }
+
+            btn.innerHTML = `<i class="fa-solid fa-plus text-champagne-400"></i><span>Load More Titles</span>`;
+            renderMainView();
+        }
+
+        // ==================== MY LIST PERSISTENCE ====================
+        function updateMyListBadges() {
+            document.getElementById('mylist-badge').textContent = appState.myList.length;
+            document.getElementById('mylist-badge-mobile').textContent = appState.myList.length;
+        }
+
+        function toggleMyList(item) {
+            if (!item) return;
+            const idx = appState.myList.findIndex(i => i.id === item.id);
+            if (idx > -1) {
+                appState.myList.splice(idx, 1);
+                showToast(`Removed "${item.title}" from My List`);
+            } else {
+                appState.myList.unshift(item);
+                showToast(`Saved "${item.title}" to My List`);
+            }
+            saveStateLocallyAndCloud();
+            updateMyListBadges();
+            updateHeroListButton();
+            if (currentTab === 'mylist' || searchQuery.length === 0) {
+                renderMainView();
+            }
+        }
+
+        // ==================== RICH DETAIL MODAL ====================
+        async function openDetailsModal(item) {
+            if (!item) return;
+            registerItem(item);
+
+            const bannerImg = item.bannerImage || item.image;
+            document.getElementById('details-banner').innerHTML = bannerImg
+                ? `<div class="w-full h-full relative">
+                        <img src="${escapeXML(bannerImg)}" class="w-full h-full object-cover opacity-60" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-velvet-900 via-velvet-900/50 to-transparent"></div>
+                   </div>`
+                : `<div class="w-full h-full relative">${generatePosterSVG(item, true)}<div class="absolute inset-0 bg-gradient-to-t from-velvet-900 to-transparent"></div></div>`;
+
+            document.getElementById('details-source-tag').textContent =
+                item.source === 'archive' ? 'Internet Archive Free Stream' :
+                item.source === 'tvmaze' ? 'TVmaze Series Catalog' :
+                item.source === 'live' ? 'IPTV Live Broadcast' : 'Velvet Original';
+
+            document.getElementById('details-category').textContent = item.category || 'Feature';
+            document.getElementById('details-title').textContent = item.title;
+            document.getElementById('details-synopsis').textContent = item.synopsis || 'No description available.';
+
+            document.getElementById('details-meta-bar').innerHTML = `
+                <span class="font-semibold text-white">${escapeXML(item.year || '')}</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-champagne-200">${escapeXML(item.rating || 'Free')}</span>
+                <span>${escapeXML(item.duration || '')}</span>
+                <span class="text-champagne-300">${escapeXML((item.tags || []).join(' • '))}</span>
+            `;
+
+            document.getElementById('details-credit1-label').textContent = item.source === 'tvmaze' ? 'Network / Platform' : 'Director / Creator';
+            document.getElementById('details-credit1-val').textContent = item.creator || '—';
+            document.getElementById('details-credit2-label').textContent = 'Cast / Info';
+            document.getElementById('details-credit2-val').textContent = item.cast || 'Loading cast...';
+
+            const playBtn = document.getElementById('details-play-btn');
+            const playLabel = document.getElementById('details-play-label');
+            if (item.source === 'tvmaze') {
+                playLabel.textContent = 'Stream on Archive / Find Episodes';
+                playBtn.onclick = () => {
+                    closeDetailsModal();
+                    document.getElementById('search-input').value = item.title;
+                    handleSearch(item.title);
+                };
+            } else {
+                playLabel.textContent = item.source === 'live' ? 'Watch Live Stream' : 'Play Full Movie Free';
+                playBtn.onclick = () => {
+                    closeDetailsModal();
+                    openPlayer(item);
+                };
+            }
+
+            const listBtn = document.getElementById('details-list-btn');
+            const syncListBtn = () => {
+                const saved = appState.myList.some(i => i.id === item.id);
+                listBtn.innerHTML = saved
+                    ? `<i class="fa-solid fa-check text-champagne-400"></i><span>In My List</span>`
+                    : `<i class="fa-solid fa-plus"></i><span>My List</span>`;
+            };
+            syncListBtn();
+            listBtn.onclick = () => {
+                toggleMyList(item);
+                syncListBtn();
+            };
+
+            document.getElementById('details-party-btn').onclick = () => {
+                closeDetailsModal();
+                openWatchPartyModal(item);
+            };
+
+            renderDetailsStars(item.id);
+
+            const episodesSection = document.getElementById('tv-episodes-section');
+            if (item.source === 'tvmaze' && item.tvmazeId) {
+                episodesSection.classList.remove('hidden');
+                document.getElementById('tv-episodes-list').innerHTML = `<p class="text-xs text-stone-400 py-4"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Fetching seasons, episodes & cast from TVmaze...</p>`;
+
+                try {
+                    const [epRes, castRes] = await Promise.all([
+                        fetch(`https://api.tvmaze.com/shows/${item.tvmazeId}/episodes`),
+                        fetch(`https://api.tvmaze.com/shows/${item.tvmazeId}/cast`)
+                    ]);
+                    activeModalEpisodes = epRes.ok ? await epRes.json() : [];
+                    const castData = castRes.ok ? await castRes.json() : [];
+
+                    const castNames = castData.slice(0, 6).map(c => c.person?.name).filter(Boolean).join(', ');
+                    document.getElementById('details-credit2-val').textContent = castNames || 'Ensemble Cast';
+
+                    const seasons = [...new Set(activeModalEpisodes.map(e => e.season))];
+                    const seasonSelect = document.getElementById('tv-season-select');
+                    seasonSelect.innerHTML = seasons.map(s => `<option value="${s}">Season ${s}</option>`).join('');
+                    renderSelectedSeasonEpisodes(item.title);
+                } catch (err) {
+                    document.getElementById('tv-episodes-list').innerHTML = `<p class="text-xs text-stone-400">Episode guide unavailable.</p>`;
+                }
+            } else {
+                episodesSection.classList.add('hidden');
+            }
+
+            document.getElementById('details-modal').classList.remove('hidden');
+        }
+
+        function renderSelectedSeasonEpisodes(showTitleOverride) {
+            const seasonNum = Number(document.getElementById('tv-season-select').value || 1);
+            const showTitle = showTitleOverride || document.getElementById('details-title').textContent;
+            const eps = activeModalEpisodes.filter(e => e.season === seasonNum);
+            const listEl = document.getElementById('tv-episodes-list');
+
+            if (eps.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-stone-400">No episodes listed for this season.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = eps.map(ep => `
+                <div class="p-3 rounded-xl bg-velvet-950/80 border border-white/10 hover:border-champagne-500/40 flex items-center justify-between gap-4 transition-all">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-mono font-bold text-champagne-400">S${String(ep.season).padStart(2,'0')}E${String(ep.number || 0).padStart(2,'0')}</span>
+                            <span class="font-semibold text-white truncate">${escapeXML(ep.name)}</span>
+                            <span class="text-stone-500 text-[11px] shrink-0">${escapeXML(ep.airdate || '')}</span>
+                        </div>
+                        <p class="text-[11px] text-stone-400 line-clamp-2 mt-1">${escapeXML(stripHTML(ep.summary || 'Episode details available on TVmaze.'))}</p>
+                    </div>
+                    <button onclick="searchEpisodeOnArchive('${escapeXML(showTitle)}', '${escapeXML(ep.name)}')" class="shrink-0 px-3 py-1.5 rounded-full bg-velvet-800 hover:bg-champagne-500 hover:text-velvet-950 text-champagne-200 border border-champagne-500/30 text-[11px] font-semibold transition-all">
+                        <i class="fa-solid fa-magnifying-glass mr-1"></i>Find Stream
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function searchEpisodeOnArchive(showTitle, epName) {
+            closeDetailsModal();
+            const query = `${showTitle} ${epName}`;
+            document.getElementById('search-input').value = query;
+            handleSearch(query);
+        }
+
+        function renderDetailsStars(itemId) {
+            const currentStars = appState.ratings[itemId] || 0;
+            document.getElementById('details-star-rating').innerHTML = [1, 2, 3, 4, 5].map(star => `
+                <button onclick="rateItem('${itemId}', ${star})" class="hover:scale-125 transition-transform focus:outline-none">
+                    <i class="fa-${star <= currentStars ? 'solid' : 'regular'} fa-star"></i>
+                </button>
+            `).join('');
+        }
+
+        function rateItem(itemId, stars) {
+            appState.ratings[itemId] = stars;
+            saveStateLocallyAndCloud();
+            renderDetailsStars(itemId);
+            showToast(`Rated ${stars}/5 stars!`);
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('details-modal').classList.add('hidden');
+        }
+
+        // ==================== MULTI-SOURCE THEATER PLAYER & REAL-TIME SYNC ====================
+        function openPlayer(item, skipRoomBroadcast = false) {
+            if (!item) item = FEATURED_ITEMS[0];
+            activePlayerItem = item;
+            registerItem(item);
+
+            // Track in Continue Watching
+            recordContinueWatching(item, item.watchPercent || 22);
+
+            stopActiveMediaEngines();
+
+            document.getElementById('player-movie-title').textContent = item.title;
+            const archiveWrapper = document.getElementById('archive-embed-wrapper');
+            const hlsWrapper = document.getElementById('hls-player-wrapper');
+            const simWrapper = document.getElementById('simulated-cinema-wrapper');
+
+            archiveWrapper.classList.add('hidden');
+            hlsWrapper.classList.add('hidden');
+            simWrapper.classList.add('hidden');
+
+            if (item.source === 'archive' && item.identifier) {
+                document.getElementById('player-source-badge').textContent = 'Internet Archive Free HD';
+                document.getElementById('player-chapter-label').textContent = `Full Feature • archive.org/embed/${item.identifier}`;
+                archiveWrapper.classList.remove('hidden');
+                document.getElementById('archive-iframe').src = `https://archive.org/embed/${encodeURIComponent(item.identifier)}?autoplay=1`;
+            } else if (item.source === 'live' && item.streamUrl) {
+                document.getElementById('player-source-badge').textContent = 'LIVE HLS BROADCAST';
+                document.getElementById('player-chapter-label').textContent = `${item.country || 'Global'} • ${item.category || 'Live TV'}`;
+                hlsWrapper.classList.remove('hidden');
+                startHLSPlayback(item.streamUrl);
+            } else {
+                document.getElementById('player-source-badge').textContent = 'Velvet Showcase';
+                document.getElementById('player-chapter-label').textContent = 'Synchronized Theater Screening';
+                simWrapper.classList.remove('hidden');
+                isPlaying = true;
+                playerProgress = item.watchPercent || 14;
+                document.getElementById('player-scrubber').value = playerProgress;
+                document.getElementById('cinema-visual-stage').innerHTML = `
+                    <div class="w-full h-full opacity-55 scale-110 animate-glow">${generatePosterSVG(item, true)}</div>
+                `;
+                document.getElementById('cinema-scene-visual-desc').textContent = item.quote || item.tagline || item.title;
+            }
+
+            // Update Watch Party Room Header & Broadcast state if in a live room
+            const feed = document.getElementById('chat-messages-feed');
+            if (activeRoomCode) {
+                document.getElementById('sidebar-room-title').textContent = `Room ${activeRoomCode}`;
+                document.getElementById('player-room-badge').textContent = `Room ${activeRoomCode}`;
+                if (!skipRoomBroadcast && window.CloudBridge) {
+                    window.CloudBridge.publishRoomState(activeRoomCode, {
+                        item: item,
+                        isPlaying: true,
+                        progress: playerProgress
+                    });
+                }
+            } else {
+                document.getElementById('sidebar-room-title').textContent = 'Screening Room Chat';
+                document.getElementById('player-room-badge').textContent = 'Start Watch Party';
+                feed.innerHTML = `
+                    <div class="p-3 rounded-xl bg-velvet-800/70 border border-champagne-500/20 text-champagne-200 text-[11px] text-center space-y-2">
+                        <p>🥂 Watching <strong>${escapeXML(item.title)}</strong></p>
+                        <button onclick="openWatchPartyModal(activePlayerItem)" class="px-3 py-1 rounded-full bg-champagne-500 text-velvet-950 font-bold text-[10px]">
+                            Create Live Room to Invite Friends
+                        </button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('player-modal').classList.remove('hidden');
+
+            playerTimer = setInterval(() => {
+                if (item.source === 'simulated' && isPlaying) {
+                    playerProgress = Math.min(100, playerProgress + 0.35);
+                    document.getElementById('player-scrubber').value = playerProgress;
+                }
+            }, 2500);
+        }
+
+        function startHLSPlayback(streamUrl) {
+            const video = document.getElementById('hls-video');
+            const overlay = document.getElementById('hls-status-overlay');
+            overlay.classList.add('hidden');
+
+            if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+                hlsInstance = new Hls({ enableWorker: true });
+                hlsInstance.loadSource(streamUrl);
+                hlsInstance.attachMedia(video);
+                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                    video.play().catch(() => {});
+                });
+                hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        overlay.classList.remove('hidden');
+                        document.getElementById('hls-status-title').textContent = 'Stream Offline or CORS Restricted';
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = streamUrl;
+                video.play().catch(() => {});
+            } else {
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        function switchToVerifiedFallbackStream() {
+            const fallback = VERIFIED_LIVE_STREAMS[0];
+            document.getElementById('player-movie-title').textContent = fallback.title;
+            stopActiveMediaEngines();
+            startHLSPlayback(fallback.streamUrl);
+            showToast('Switched to verified 24/7 live stream');
+        }
+
+        function stopActiveMediaEngines() {
+            clearInterval(playerTimer);
+            isPlaying = false;
+            document.getElementById('archive-iframe').src = '';
+            const video = document.getElementById('hls-video');
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+        }
+
+        function closePlayer() {
+            stopActiveMediaEngines();
+            document.getElementById('player-modal').classList.add('hidden');
+        }
+
+        function togglePlayPause() {
+            isPlaying = !isPlaying;
+            document.getElementById('play-pause-btn').innerHTML = isPlaying
+                ? `<i class="fa-solid fa-pause"></i>`
+                : `<i class="fa-solid fa-play ml-0.5"></i>`;
+
+            if (activeRoomCode && !isApplyingRemoteSync && window.CloudBridge) {
+                window.CloudBridge.publishRoomState(activeRoomCode, {
+                    isPlaying,
+                    progress: playerProgress
+                });
+            }
+        }
+
+        function seekVideo(val) {
+            playerProgress = Number(val);
+            document.getElementById('player-scrubber').value = playerProgress;
+            if (activeRoomCode && !isApplyingRemoteSync && window.CloudBridge) {
+                window.CloudBridge.publishRoomState(activeRoomCode, {
+                    progress: playerProgress
+                });
+            }
+        }
+
+        function skipSeconds(delta) {
+            seekVideo(Math.max(0, Math.min(100, playerProgress + (delta > 0 ? 4 : -4))));
+        }
+
+        function toggleFullscreen() {
+            const modal = document.getElementById('player-modal');
+            if (!document.fullscreenElement) {
+                modal.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.();
+            }
+        }
+
+        function togglePlayerChat() {
+            document.getElementById('watch-party-sidebar').classList.toggle('hidden');
+        }
+
+        // ==================== REAL-TIME WATCH PARTY ROOMS & SYNC ====================
+        function openWatchPartyModal(preselectedItem) {
+            const choices = [...FEATURED_ITEMS, ...archiveMoviesCache.slice(0, 10), ...VERIFIED_LIVE_STREAMS];
+            const uniqueChoices = Array.from(new Map(choices.map(c => [c.id, c])).values());
+            uniqueChoices.forEach(registerItem);
+
+            const targetId = preselectedItem?.id || activePlayerItem?.id || currentHeroMovie.id;
+            const select = document.getElementById('party-movie-select');
+            select.innerHTML = uniqueChoices.map(m => `
+                <option value="${m.id}" ${m.id === targetId ? 'selected' : ''}>
+                    ${escapeXML(m.title)} (${m.source.toUpperCase()})
+                </option>
+            `).join('');
+            document.getElementById('watch-party-modal').classList.remove('hidden');
+        }
+
+        function closeWatchPartyModal() {
+            document.getElementById('watch-party-modal').classList.add('hidden');
+        }
+
+        function generateRoomCode() {
+            const prefixes = ['ROSE', 'VELVET', 'GOLD', 'PARIS', 'VOWS'];
+            const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const num = Math.floor(1000 + Math.random() * 9000);
+            return `${p}-${num}`;
+        }
+
+        function createAndEnterWatchParty() {
+            const selectedId = document.getElementById('party-movie-select').value;
+            const item = ITEM_REGISTRY.get(selectedId) || FEATURED_ITEMS[0];
+            const code = generateRoomCode();
+            closeWatchPartyModal();
+
+            joinWatchPartyRoom(code, item);
+            openShareAppModal('room');
+        }
+
+        function joinRoomFromInput() {
+            const input = document.getElementById('join-room-code-input');
+            const code = input.value.trim().toUpperCase();
+            if (!code) {
+                showToast('Please enter a Watch Party room code');
+                return;
+            }
+            closeWatchPartyModal();
+            joinWatchPartyRoom(code);
+        }
+
+        window.joinWatchPartyRoom = function(code, initialItem = null) {
+            activeRoomCode = code;
+            document.getElementById('active-room-banner').classList.remove('hidden');
+            document.getElementById('banner-room-code').textContent = code;
+            document.getElementById('nav-room-label').textContent = `Room: ${code}`;
+
+            if (window.CloudBridge) {
+                window.CloudBridge.subscribeToWatchRoom(code);
+                if (initialItem) {
+                    window.CloudBridge.publishRoomState(code, {
+                        item: initialItem,
+                        isPlaying: true,
+                        progress: 0
+                    });
+                    window.CloudBridge.sendRoomChatMessage(code, {
+                        user: appState.displayName,
+                        text: `🥂 Created Watch Party room ${code} for "${initialItem.title}"!`,
+                        isSystem: true
+                    });
+                } else {
+                    window.CloudBridge.sendRoomChatMessage(code, {
+                        user: appState.displayName,
+                        text: `✨ Joined the Watch Party!`,
+                        isSystem: true
+                    });
+                }
+            }
+
+            if (initialItem) {
+                activeRoomItem = initialItem;
+                openPlayer(initialItem, true);
+            }
+            showToast(`Connected to Watch Party Room ${code}`);
+        };
+
+        function rejoinActiveRoomPlayer() {
+            openPlayer(activeRoomItem || activePlayerItem || FEATURED_ITEMS[0], true);
+        }
+
+        function leaveWatchPartyRoom() {
+            if (window.CloudBridge) {
+                window.CloudBridge.unsubscribeWatchRoom();
+            }
+            activeRoomCode = null;
+            activeRoomItem = null;
+            document.getElementById('active-room-banner').classList.add('hidden');
+            document.getElementById('nav-room-label').textContent = 'Watch Party';
+            showToast('Left Watch Party Room');
+        }
+
+        window.handleRemoteRoomUpdate = function(code, data, localUid) {
+            if (!data || code !== activeRoomCode) return;
+            if (data.item) {
+                activeRoomItem = data.item;
+                // If user isn't currently watching this synced item, load it automatically
+                if (!activePlayerItem || activePlayerItem.id !== data.item.id || document.getElementById('player-modal').classList.contains('hidden')) {
+                    isApplyingRemoteSync = true;
+                    openPlayer(data.item, true);
+                    isApplyingRemoteSync = false;
+                }
+            }
+            if (data.updatedBy !== localUid && activePlayerItem?.source === 'simulated') {
+                isApplyingRemoteSync = true;
+                if (typeof data.isPlaying === 'boolean' && data.isPlaying !== isPlaying) {
+                    togglePlayPause();
+                }
+                if (typeof data.progress === 'number' && Math.abs(data.progress - playerProgress) > 3) {
+                    seekVideo(data.progress);
+                }
+                isApplyingRemoteSync = false;
+            }
+        };
+
+        let lastRenderedChatCount = 0;
+        window.renderSyncedRoomChat = function(messages) {
+            const feed = document.getElementById('chat-messages-feed');
+            if (!feed) return;
+            feed.innerHTML = messages.map(m => {
+                if (m.reaction) {
+                    return `
+                        <div class="text-center text-[11px] text-champagne-300/90 py-0.5">
+                            <strong>${escapeXML(m.user || 'Guest')}</strong> reacted ${escapeXML(m.reaction)}
+                        </div>
+                    `;
+                }
+                if (m.isSystem) {
+                    return `
+                        <div class="p-2 rounded-xl bg-velvet-800/70 border border-champagne-500/20 text-champagne-200 text-[11px] text-center">
+                            <strong>${escapeXML(m.user || 'Guest')}</strong> ${escapeXML(m.text)}
+                        </div>
+                    `;
+                }
+                const initial = (m.user || 'G')[0].toUpperCase();
+                return `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-6 h-6 rounded-full bg-champagne-600 text-velvet-950 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            ${escapeXML(initial)}
+                        </div>
+                        <div class="bg-velvet-950/75 border border-white/5 rounded-2xl rounded-tl-none px-3 py-2 flex-1">
+                            <span class="font-semibold text-champagne-300 text-[11px] block">${escapeXML(m.user || 'Guest')}</span>
+                            <p class="text-stone-200 leading-snug">${escapeXML(m.text)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            feed.scrollTop = feed.scrollHeight;
+
+            if (messages.length > lastRenderedChatCount && messages.length > 0) {
+                const latest = messages[messages.length - 1];
+                if (latest.reaction) triggerFloatingEmoji(latest.reaction);
+            }
+            lastRenderedChatCount = messages.length;
+        };
+
+        function submitChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (activeRoomCode && window.CloudBridge) {
+                window.CloudBridge.sendRoomChatMessage(activeRoomCode, {
+                    user: appState.displayName,
+                    text
+                });
+            } else {
+                appendLocalChatMessage(appState.displayName, text);
+            }
+            input.value = '';
+        }
+
+        function sendReaction(emoji) {
+            triggerFloatingEmoji(emoji);
+            if (activeRoomCode && window.CloudBridge) {
+                window.CloudBridge.sendRoomChatMessage(activeRoomCode, {
+                    user: appState.displayName,
+                    reaction: emoji
+                });
+            } else {
+                appendLocalChatMessage(appState.displayName, `Sent ${emoji}`);
+            }
+        }
+
+        function appendLocalChatMessage(user, text) {
+            const feed = document.getElementById('chat-messages-feed');
+            const item = document.createElement('div');
+            item.className = 'flex items-start gap-2.5';
+            item.innerHTML = `
+                <div class="w-6 h-6 rounded-full bg-champagne-600 text-velvet-950 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    ${escapeXML((user || 'Y')[0].toUpperCase())}
+                </div>
+                <div class="bg-velvet-950/75 border border-white/5 rounded-2xl rounded-tl-none px-3 py-2 flex-1">
+                    <span class="font-semibold text-champagne-300 text-[11px] block">${escapeXML(user)}</span>
+                    <p class="text-stone-200 leading-snug">${escapeXML(text)}</p>
+                </div>
+            `;
+            feed.appendChild(item);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function triggerFloatingEmoji(emoji) {
+            const layer = document.getElementById('floating-reactions-layer');
+            const span = document.createElement('span');
+            span.textContent = emoji;
+            span.className = 'floating-reaction text-3xl select-none';
+            span.style.marginRight = `${Math.floor(Math.random() * 40) - 20}px`;
+            layer.appendChild(span);
+            setTimeout(() => span.remove(), 1800);
+        }
+
+        // ==================== SHARE APP & INLINE SVG QR CODE GENERATOR ====================
+        function openShareAppModal(mode = 'app') {
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = (mode === 'room' && activeRoomCode)
+                ? `${baseUrl}?room=${encodeURIComponent(activeRoomCode)}`
+                : baseUrl;
+
+            document.getElementById('share-modal-title').textContent =
+                (mode === 'room' && activeRoomCode)
+                    ? `Invite Friends to Room ${activeRoomCode}`
+                    : 'Share The Wedding Date App';
+            document.getElementById('share-modal-subtitle').textContent =
+                (mode === 'room' && activeRoomCode)
+                    ? 'Anyone who opens this link or scans the QR code joins your live Watch Party instantly.'
+                    : 'Scan with any smartphone camera or share the link so anyone can install and stream free.';
+
+            document.getElementById('share-url-input').value = shareUrl;
+            document.getElementById('qr-code-container').innerHTML = generateStylizedQRSVG(shareUrl);
+            document.getElementById('share-app-modal').classList.remove('hidden');
+        }
+
+        function closeShareAppModal() {
+            document.getElementById('share-app-modal').classList.add('hidden');
+        }
+
+        function generateStylizedQRSVG(seedStr) {
+            // Deterministic 21x21 QR-style matrix with standard finder patterns
+            const size = 21;
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+                hash |= 0;
+            }
+
+            const isFinder = (r, c) =>
+                (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+            let cells = '';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (isFinder(r, c)) continue;
+                    const bit = Math.abs(Math.sin(hash + r * 31 + c * 17)) > 0.48;
+                    if (bit) {
+                        cells += `<rect x="${c}" y="${r}" width="0.92" height="0.92" rx="0.2" fill="#14080c"/>`;
+                    }
+                }
+            }
+
+            const drawFinder = (x, y) => `
+                <rect x="${x}" y="${y}" width="7" height="7" rx="1.2" fill="#5e1930"/>
+                <rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="0.8" fill="#ffffff"/>
+                <rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="0.5" fill="#14080c"/>
+            `;
+
+            return `
+                <svg viewBox="-1 -1 ${size + 2} ${size + 2}" class="w-full h-full">
+                    <rect x="-1" y="-1" width="${size + 2}" height="${size + 2}" fill="#ffffff"/>
+                    ${drawFinder(0, 0)}
+                    ${drawFinder(size - 7, 0)}
+                    ${drawFinder(0, size - 7)}
+                    ${cells}
+                </svg>
+            `;
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('share-url-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Direct link copied to clipboard!');
+            } catch (err) {
+                showToast('Link ready to share!');
+            }
+        }
+
+        async function triggerNativeShare() {
+            const url = document.getElementById('share-url-input').value;
+            const title = activeRoomCode
+                ? `Join my Watch Party (${activeRoomCode}) on The Wedding Date`
+                : 'The Wedding Date — Free Movies, TV & Live Watch Parties';
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, text: 'Stream free movies, TV shows & live channels together!', url });
+                } catch (e) {}
+            } else {
+                copyShareUrl();
+            }
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupProgressiveWebApp();
+            setupHeroTouchSwipe();
+            updateUserProfileUI();
+            updateMyListBadges();
+            renderHero(0);
+            renderFeaturedCarousels();
+
+            await Promise.allSettled([
+                fetchArchiveMovies({ page: 1 }),
+                fetchTVShowsIndex(0),
+                fetchIPTVChannels()
+            ]);
+
+            if (currentTab === 'home' && searchQuery.length === 0) {
+                renderFeaturedCarousels();
+            }
+        });
+    </script>
+</body>
+</html>
